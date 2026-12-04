@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 产品原型 · 经纬智学 与 教育机构经营数据 Agent</title>
+<style>
+:root{
+  --ink:#101c2e; --ink2:#334155; --muted:#64748b; --line:#e5eaf2; --line2:#eef2f8;
+  --bg:#eef1f6; --card:#fff; --brand:#2f5fd0; --brand-soft:#eaf0fd; --teal:#0e9f8a;
+  --teal-soft:#e6f6f3; --amber:#b45309; --amber-soft:#fdf3e3; --red:#c0392b;
+  --red-soft:#fdecea; --green:#15803d; --green-soft:#e9f7ef;
+  --radius:12px; --shadow:0 8px 24px rgba(16,28,46,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:var(--bg);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#c9d2e0;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+/* ---------- 外框 ---------- */
+.shell{display:flex;flex-direction:column;height:100vh}
+.topbar{height:52px;flex:none;display:flex;align-items:center;gap:18px;padding:0 18px;background:#0d1726;color:#c6d2e2}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;color:#fff;font-size:13px;white-space:nowrap}
+.brand .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#3b76ff,#0e9f8a);display:flex;align-items:center;justify-content:center;font-size:13px}
+.proj-tabs{display:flex;gap:4px;background:rgba(255,255,255,.07);padding:3px;border-radius:10px}
+.proj-tab{padding:5px 14px;border-radius:8px;font-size:12px;color:#9fb0c6;white-space:nowrap}
+.proj-tab:hover{color:#fff}
+.proj-tab.active{background:#fff;color:#0d1726;font-weight:700}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:11px;color:#7d8ca3}
+.body{flex:1;display:flex;min-height:0}
+.sidebar{width:196px;flex:none;background:#101c2e;color:#aebcd0;display:flex;flex-direction:column;padding:12px 9px;gap:2px;overflow-y:auto}
+.side-title{font-size:10px;letter-spacing:.1em;color:#5f7189;padding:6px 8px 4px}
+.snav{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;color:#b7c4d6;cursor:pointer;user-select:none}
+.snav:hover{background:rgba(255,255,255,.06);color:#fff}
+.snav.active{background:linear-gradient(90deg,rgba(59,118,255,.25),rgba(14,159,138,.14));color:#fff;font-weight:600}
+.snav .ic{width:15px;text-align:center;font-size:11px;opacity:.85}
+.side-note{margin-top:auto;padding:10px 8px;font-size:10.5px;color:#5f7189;line-height:1.7;border-top:1px solid rgba(255,255,255,.07)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.crumb{height:38px;flex:none;display:flex;align-items:center;gap:8px;padding:0 18px;background:var(--card);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .dot{color:#c3cee0}
+.stage{flex:1;overflow:auto;padding:16px 18px 40px}
+.screen{display:none}
+.screen.active{display:block}
+.ghost{font-size:10.5px;color:var(--muted);margin-bottom:8px}
+/* ---------- 通用 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.grid{display:grid;gap:12px}
+.c4{grid-template-columns:repeat(4,1fr)}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c2{grid-template-columns:1fr 1fr}
+.h2{font-size:15px;font-weight:700;margin:2px 0 10px;display:flex;align-items:center;gap:8px}
+.h2 .sub{font-size:10.5px;color:var(--muted);font-weight:400}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:10px;background:var(--line2);color:var(--ink2)}
+.tag.ok{background:var(--green-soft);color:#15803d}
+.tag.warn{background:var(--amber-soft);color:#8a4b06}
+.tag.bad{background:var(--red-soft);color:#a83226}
+.tag.b{background:var(--brand-soft);color:#2749a8}
+.tag.t{background:var(--teal-soft);color:#0b7a6a}
+/* 表格 */
+.tb{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+.tb th{background:#f3f6fb;color:var(--ink2);text-align:left;padding:8px 10px;font-weight:600;border-bottom:1px solid var(--line);font-size:11px}
+.tb td{padding:8px 10px;border-bottom:1px solid #f1f4f9;color:var(--ink2)}
+.tb tr:last-child td{border-bottom:none}
+.tb tr.rowlink:hover td{background:#f6f9ff;cursor:pointer}
+.tbar{display:flex;gap:6px;padding:8px 10px;background:#f8fafc;border-bottom:1px solid var(--line)}
+.tb .bar{height:5px;border-radius:99px;background:#eef2f8;overflow:hidden;min-width:52px}
+.tb .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3b76ff,#0e9f8a)}
+/* KPI */
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .l{font-size:10.5px;color:var(--muted)}
+.kpi .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:10px;font-weight:600;color:var(--green);margin-left:4px}
+/* 栏 */
+.mrow{display:grid;grid-template-columns:158px 1fr;min-height:380px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+.mside{background:#0e1a2b;color:#a7b6cc;padding:14px 10px;font-size:11px}
+.mside .b{color:#fff;font-weight:700;font-size:12px;padding:0 6px 12px}
+.mside .gi{color:#5f7189;font-size:10px;padding:10px 6px 4px}
+.mside .it{padding:6px 8px;border-radius:6px;margin-bottom:2px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.mside .it.on{background:rgba(59,118,255,.18);color:#fff}
+.mside .it i{width:4px;height:4px;border-radius:50%;background:#54657c;flex:none}
+.mmain{padding:14px 16px;background:#f7f9fc;overflow:auto}
+.mtitle{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.mtitle em{font-style:normal;font-size:10px;color:var(--muted);font-weight:400}
+/* 知识树 */
+.tree{font-size:12px;user-select:none}
+.tnode{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;cursor:pointer}
+.tnode:hover{background:#eef3fb}
+.tnode .ar{font-size:9px;color:#94a3b8;width:10px;transition:transform .15s}
+.tnode.open .ar{transform:rotate(90deg)}
+.tnode .nm{flex:1}
+.tnode .cnt{font-size:9.5px;color:var(--muted)}
+.tkids{margin-left:14px;border-left:1px dashed #dbe2ee;padding-left:6px;display:none}
+.tkids.open{display:block}
+.kp{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:6px;cursor:pointer;font-size:11.5px}
+.kp:hover{background:#eef3fb}
+.kp.on{background:#e6eefc;color:#2749a8;font-weight:600}
+.kp .st{width:6px;height:6px;border-radius:50%;flex:none;background:#cbd5e1}
+.kp .st.ok{background:#16a34a}
+.kp .st.warn{background:#d97706}
+.kp .st.bad{background:#dc2626}
+/* 学生 H5 */
+.phone-wrap{display:flex;justify-content:center;padding:6px 0 10px}
+.phone{width:330px;background:#fff;border:9px solid #1c2739;border-radius:30px;overflow:hidden;box-shadow:0 18px 40px rgba(16,28,46,.18)}
+.ph{padding:13px 16px 9px;border-bottom:1px solid var(--line2)}
+.ph .t{font-size:14px;font-weight:800}
+.ph .m{font-size:10px;color:var(--muted);margin-top:2px}
+.pb{padding:10px 14px 16px;background:#f6f8fb;min-height:460px}
+.prow{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted);margin-bottom:8px}
+.seg{display:flex;background:#e9edf4;border-radius:9px;padding:2px;margin-bottom:9px}
+.seg span{flex:1;text-align:center;font-size:10.5px;padding:5px 0;border-radius:7px;color:#64748b;cursor:pointer}
+.seg .on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:9px}
+.qh{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--muted);margin-bottom:5px;gap:6px}
+.qt{font-size:12px;color:var(--ink);line-height:1.55}
+.opt{display:flex;gap:7px;align-items:center;font-size:11px;color:var(--ink2);padding:5px 6px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.opt:hover{background:#f4f7fc}
+.opt .o{width:14px;height:14px;border-radius:50%;border:1.5px solid #cbd5e1;flex:none;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff}
+.opt.on{border-color:#bcd0f5;background:#eef4ff;color:#2749a8;font-weight:600}
+.opt.on .o{border-color:#2f5fd0;background:#2f5fd0}
+.fin{width:100%;border:1px solid #d5ddeb;border-radius:8px;padding:7px 9px;font-size:11px;background:#fff;outline:none}
+.fin:focus{border-color:#93b4f2}
+.fta{width:100%;border:1px solid #d5ddeb;border-radius:8px;padding:7px 9px;font-size:11px;background:#fff;outline:none;resize:vertical;min-height:52px}
+.corr{border-radius:9px;padding:8px 10px;font-size:10.5px;line-height:1.6;margin-top:8px;display:none}
+.corr.show{display:block;animation:fade .25s ease}
+.corr.good{background:var(--green-soft);border:1px solid #bfe6cd;color:#166534}
+.corr.warn{background:var(--amber-soft);border:1px solid #f0dcb0;color:#7c5a11}
+.corr.bad{background:var(--red-soft);border:1px solid #f4c9c3;color:#9c3225}
+.corr b{display:block;font-size:10.5px;margin-bottom:2px}
+.corr .s{color:#64748b;font-size:9.5px}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.submitbar{position:sticky;bottom:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--ink2);margin-top:4px}
+.btn{border-radius:8px;padding:6px 14px;font-size:11px;font-weight:600}
+.btn.primary{background:#2f5fd0;color:#fff}
+.btn.primary:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{border:1px solid var(--line);color:var(--ink2)}
+/* 报告 */
+.rep{background:#fff;padding:20px 24px}
+.rep .rh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:12px}
+.rep .rh h4{font-size:15px;font-weight:800}
+.rep .rh p{font-size:10px;color:var(--muted);margin-top:2px}
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.rg{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.rg .l{font-size:9.5px;color:var(--muted)}
+.rg .v{font-size:17px;font-weight:800}
+.sec-t{font-size:11px;font-weight:700;margin:14px 0 6px}
+.wk{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);padding:4px 0;border-bottom:1px dashed #eef2f8}
+.wk em{font-style:normal;color:var(--muted);font-size:10px}
+.wbars{display:flex;gap:10px;align-items:flex-end;height:64px;margin-top:8px}
+.wb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:9.5px;color:var(--muted)}
+.wb i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#5b8cff,#2f5fd0)}
+/* 对话 */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 156px);min-height:460px;background:#f4f6fa;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.chat-head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.chat-head .av{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#3b76ff,#0e9f8a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.chat-head .t{font-size:12.5px;font-weight:700}
+.chat-head .s{font-size:10px;color:var(--muted)}
+.chat-body{flex:1;overflow-y:auto;padding:14px}
+.msg{display:flex;gap:8px;margin-bottom:12px}
+.msg .av{width:24px;height:24px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.msg.user{justify-content:flex-end}
+.msg.user .av{background:#64748b;order:2}
+.msg.user .bubble{background:#2f5fd0;color:#fff;border-radius:12px 12px 3px 12px}
+.msg.ai .av{background:linear-gradient(135deg,#3b76ff,#0e9f8a)}
+.msg.ai .bubble{background:#fff;border:1px solid var(--line);border-radius:3px 12px 12px 12px}
+.bubble{padding:9px 12px;font-size:12px;max-width:78%;line-height:1.65}
+.bubble .h{font-weight:700;font-size:12px;margin-bottom:6px}
+.chart{display:flex;align-items:flex-end;gap:12px;height:96px;padding:0 4px;margin:8px 0 4px}
+.chart .col{flex:1;text-align:center;font-size:9.5px;color:var(--muted)}
+.chart .col i{display:block;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#5b8cff,#2f5fd0);margin-bottom:4px}
+.chart .col i.warn{background:linear-gradient(180deg,#f2b84b,#d97706)}
+.note-in{font-size:10.5px;color:var(--ink2);background:#f3f7ff;border-radius:8px;padding:8px 10px;margin-top:6px;line-height:1.65}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 0}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 11px;font-size:10.5px;color:var(--ink2)}
+.quick button:hover{border-color:#b9cbee;color:#2749a8}
+.chat-in{flex:none;display:flex;gap:8px;padding:10px 14px 12px;background:#fff;border-top:1px solid var(--line)}
+.chat-in input{flex:1;border:1px solid #d5ddeb;border-radius:10px;padding:9px 12px;font-size:12px;outline:none}
+.chat-in input:focus{border-color:#93b4f2}
+.chat-in button{background:#2f5fd0;color:#fff;border-radius:10px;padding:0 16px;font-size:12px;font-weight:600}
+.typing{display:inline-flex;gap:3px;align-items:center}
+.typing i{width:4px;height:4px;border-radius:50%;background:#94a3b8;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0f1c2e;color:#fff;font-size:12px;padding:8px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:all .25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:900px){
+  body{overflow:auto}
+  .shell{height:auto;min-height:100vh}
+  .body{flex-direction:column}
+  .sidebar{width:100%;flex-direction:row;flex-wrap:wrap;padding:8px}
+  .side-title,.side-note{display:none}
+  .snav{padding:6px 10px}
+  .stage{padding:12px}
+  .c4,.c3,.c2{grid-template-columns:1fr 1fr}
+  .mrow{grid-template-columns:1fr}
+  .mside{display:none}
+  .phone{width:100%;max-width:360px}
+  .chat-wrap{height:auto;min-height:420px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand"><span class="mark">纬</span>AI 产品原型</div>
+    <div class="proj-tabs" id="projTabs">
+      <button class="proj-tab active" data-project="A">经纬智学 · 教研工作流</button>
+      <button class="proj-tab" data-project="B">教育机构经营数据 Agent</button>
+    </div>
+    <div class="top-right"><span class="tag t">可交互原型</span><span>仅演示数据</span></div>
+  </div>
+  <div class="body">
+    <aside class="sidebar">
+      <div class="side-title">界面</div>
+      <div id="navList"></div>
+      <div class="side-note">点击任意界面查看交互；学生端可实际作答并提交，数据助手可直接提问。</div>
+    </aside>
+    <main class="main">
+      <div class="crumb" id="crumb"></div>
+      <div class="stage" id="stage">
+        <!-- ================= 项目一：教研后台首页 ================= -->
+        <section class="screen" id="s-A-dash" data-project="A" data-title="教研后台 · 首页">
+          <div class="ghost">教师工作台 —— 学生入口、班级学情与今日完成情况一屏可见</div>
+          <div class="grid c4">
+            <div class="kpi"><div class="l">学生总数</div><div class="v">218</div></div>
+            <div class="kpi"><div class="l">今日活跃</div><div class="v">96 <small>+12%</small></div></div>
+            <div class="kpi"><div class="l">累计答题</div><div class="v">21,486</div></div>
+            <div class="kpi"><div class="l">整体正确率</div><div class="v">72.4%</div></div>
+          </div>
+          <div class="h2" style="margin-top:16px">学生概览 <span class="sub">点击任意一行查看学生详情</span></div>
+          <table class="tb">
+            <tr><th>姓名</th><th>年级</th><th>阶段</th><th>累计答题</th><th>正确率</th><th>薄弱点</th><th>最近活跃</th></tr>
+            <tr class="rowlink" data-student="王思远"><td>王思远</td><td>高一</td><td>日常</td><td>125</td><td>72%</td><td>1</td><td><span class="tag ok">今日</span></td></tr>
+            <tr class="rowlink" data-student="李雨桐"><td>李雨桐</td><td>高一</td><td>日常</td><td>68</td><td>70%</td><td>2</td><td><span class="tag ok">今日</span></td></tr>
+            <tr class="rowlink" data-student="张浩宇"><td>张浩宇</td><td>高二</td><td>日常</td><td>180</td><td>82%</td><td>1</td><td><span class="tag ok">今日</span></td></tr>
+            <tr class="rowlink" data-student="陈思涵"><td>陈思涵</td><td>高一</td><td>摸底中</td><td>3</td><td>67%</td><td>0</td><td>昨日</td></tr>
+            <tr class="rowlink" data-student="刘子墨"><td>刘子墨</td><td>高二</td><td>月考日</td><td>365</td><td>74%</td><td>0</td><td><span class="tag ok">今日</span></td></tr>
+            <tr class="rowlink" data-student="赵欣然"><td>赵欣然</td><td>高一</td><td>日常</td><td>155</td><td>81%</td><td>0</td><td>昨日</td></tr>
+            <tr class="rowlink" data-student="孙嘉怡"><td>孙嘉怡</td><td>高一</td><td>日常</td><td>80</td><td>73%</td><td>1</td><td><span class="tag ok">今日</span></td></tr>
+            <tr class="rowlink" data-student="周子涵"><td>周子涵</td><td>高一</td><td>日常</td><td>70</td><td>81%</td><td>1</td><td><span class="tag ok">今日</span></td></tr>
+          </table>
+          <div class="grid c4" style="margin-top:12px">
+            <div class="card"><div class="ghost">今日待确认题单</div><div style="font-size:14px;font-weight:700">3 份 <span class="tag warn">待教师确认</span></div></div>
+            <div class="card"><div class="ghost">教材模块</div><div style="font-size:14px;font-weight:700">5 个模块</div></div>
+            <div class="card"><div class="ghost">章 / 节 / 知识点</div><div style="font-size:14px;font-weight:700">24 章 · 186 个知识点</div></div>
+            <div class="card"><div class="ghost">教师账号</div><div style="font-size:14px;font-weight:700">12 名老师</div></div>
+          </div>
+        </section>
+
+        <!-- ================= 项目一：学生详情 ================= -->
+        <section class="screen" id="s-A-student" data-project="A" data-title="教研后台 · 学生详情">
+          <div class="ghost">从首页点击学生进入 —— 掌握度、答题历史与学习报告都在这里</div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:16px;font-weight:800" id="stuName">王思远</div>
+              <div class="ghost" id="stuMeta" style="margin:3px 0 0">高一 · 地理 / 历史 / 政治 · 人教版 · 第 13 学习日</div>
+            </div>
+            <div style="display:flex;gap:6px"><span class="tag b">地理 已开通</span><span class="tag b">历史 已开通</span><span class="tag b">政治 已开通</span></div>
+          </div>
+          <div class="h2" style="margin-top:14px">知识点掌握度 <span class="sub">PFA 模型 · 按掌握度从低到高</span></div>
+          <table class="tb">
+            <tr><th>知识点</th><th>掌握度</th><th>对 / 总</th><th>下次复习</th><th>状态</th></tr>
+            <tr><td>大气垂直分层</td><td><div class="bar"><i style="width:45%"></i></div> 45%</td><td>2 / 5</td><td>明日</td><td><span class="tag bad">薄弱</span></td></tr>
+            <tr><td>荒漠化的成因与防治</td><td><div class="bar"><i style="width:52%"></i></div> 52%</td><td>3 / 6</td><td>明日</td><td><span class="tag bad">薄弱</span></td></tr>
+            <tr><td>热力环流原理</td><td><div class="bar"><i style="width:74%"></i></div> 74%</td><td>8 / 11</td><td>3 天后</td><td><span class="tag warn">巩固中</span></td></tr>
+            <tr><td>水循环的类型</td><td><div class="bar"><i style="width:86%"></i></div> 86%</td><td>12 / 14</td><td>5 天后</td><td><span class="tag ok">较稳</span></td></tr>
+            <tr><td>天体系统的层次结构</td><td><div class="bar"><i style="width:93%"></i></div> 93%</td><td>13 / 14</td><td>7 天后</td><td><span class="tag ok">稳</span></td></tr>
+          </table>
+          <div class="h2" style="margin-top:14px">最近答题</div>
+          <table class="tb">
+            <tr><th>题目</th><th>作答</th><th>结果</th><th>时间</th></tr>
+            <tr><td>北半球气旋中心附近的气流运动方向是（　）</td><td>B 逆时针辐合</td><td><span class="tag ok">正确</span></td><td>今日 20:05</td></tr>
+            <tr><td>简述热力环流的形成过程。</td><td>地面受热不均，空气上升或下沉…</td><td><span class="tag warn">基本正确 60%</span></td><td>今日 20:06</td></tr>
+            <tr><td>大气垂直分层中，对流层顶部到约 50 千米为____层。</td><td>高层大气</td><td><span class="tag bad">错误</span></td><td>昨日 19:40</td></tr>
+          </table>
+        </section>
+
+        <!-- ================= 项目一：薄弱点诊断 ================= -->
+        <section class="screen" id="s-A-weak" data-project="A" data-title="教研后台 · 薄弱点诊断">
+          <div class="ghost">按知识点聚合全班掌握度 —— 决定本周讲评重点</div>
+          <div class="tbar" style="border:1px solid var(--line);border-radius:10px;margin-bottom:10px">
+            <button class="tag b" data-subj="地理">地理</button>
+            <button class="tag" data-subj="历史">历史</button>
+            <button class="tag" data-subj="政治">政治</button>
+          </div>
+          <div data-panel="地理">
+            <table class="tb">
+              <tr><th>薄弱知识点</th><th>薄弱人数</th><th>平均掌握度</th><th>题目正确率</th><th>诊断信度</th><th>主因</th></tr>
+              <tr><td>气旋与反气旋</td><td>20 人</td><td>40%</td><td>26%</td><td><span class="tag ok">高</span></td><td>概念混淆</td></tr>
+              <tr><td>荒漠化的成因与防治</td><td>11 人</td><td>40%</td><td>27%</td><td><span class="tag ok">高</span></td><td>要点遗漏</td></tr>
+              <tr><td>太阳辐射、地面辐射、大气逆辐射</td><td>8 人</td><td>50%</td><td>37%</td><td><span class="tag warn">中</span></td><td>概念混淆</td></tr>
+              <tr><td>等压线与风向判断</td><td>7 人</td><td>52%</td><td>41%</td><td><span class="tag warn">中</span></td><td>读图偏差</td></tr>
+              <tr><td>热力环流原理</td><td>6 人</td><td>44%</td><td>35%</td><td><span class="tag ok">高</span></td><td>表述不完整</td></tr>
+              <tr><td>大气垂直分层</td><td>5 人</td><td>50%</td><td>42%</td><td><span class="tag ok">高</span></td><td>概念混淆</td></tr>
+            </table>
+          </div>
+          <div data-panel="历史" style="display:none">
+            <table class="tb">
+              <tr><th>薄弱知识点</th><th>薄弱人数</th><th>平均掌握度</th><th>题目正确率</th><th>诊断信度</th><th>主因</th></tr>
+              <tr><td>封君封臣制度</td><td>7 人</td><td>46%</td><td>33%</td><td><span class="tag warn">中</span></td><td>概念混淆</td></tr>
+              <tr><td>百家争鸣</td><td>5 人</td><td>52%</td><td>38%</td><td><span class="tag ok">高</span></td><td>背景要点遗漏</td></tr>
+              <tr><td>红军长征的历史意义</td><td>4 人</td><td>55%</td><td>41%</td><td><span class="tag warn">中</span></td><td>表述不完整</td></tr>
+            </table>
+          </div>
+          <div data-panel="政治" style="display:none">
+            <table class="tb">
+              <tr><th>薄弱知识点</th><th>薄弱人数</th><th>平均掌握度</th><th>题目正确率</th><th>诊断信度</th><th>主因</th></tr>
+              <tr><td>矛盾的观点</td><td>6 人</td><td>44%</td><td>35%</td><td><span class="tag ok">高</span></td><td>方法论误用</td></tr>
+              <tr><td>市场配置资源</td><td>4 人</td><td>50%</td><td>42%</td><td><span class="tag warn">中</span></td><td>概念混淆</td></tr>
+              <tr><td>实践与认识</td><td>3 人</td><td>56%</td><td>45%</td><td><span class="tag warn">中</span></td><td>表述不完整</td></tr>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================= 项目一：摸底评估 ================= -->
+        <section class="screen" id="s-A-assess" data-project="A" data-title="教研后台 · 摸底评估">
+          <div class="ghost">新学生先做约两周摸底：每个 Topic 先测锚点知识点，再按薄弱点排后续练习，避免一套题覆盖所有人</div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:15px;font-weight:800">陈思涵 · 高一 · 地理</div>
+              <div class="ghost" style="margin-top:2px">摸底第 3 学习日 / 预计 14 个学习日 · 教材：人教版</div>
+            </div>
+            <div style="text-align:right">
+              <div class="ghost">Topic 覆盖</div>
+              <div style="font-size:15px;font-weight:800">4 / 16</div>
+            </div>
+          </div>
+          <div class="grid c4" style="margin-top:12px">
+            <div class="card"><div class="ghost">Phase A · 锚点初筛</div><div style="font-size:11.5px;color:var(--ink2);margin-top:3px">每个未评估 Topic 抽 1 个锚点知识点，先判强弱</div></div>
+            <div class="card"><div class="ghost">Phase A+ · 新锚 Topic 逐节补</div><div style="font-size:11.5px;color:var(--ink2);margin-top:3px">刚锚定的 Topic 内，每节补 1 个未测知识点</div></div>
+            <div class="card"><div class="ghost">Phase B · 弱 Topic 补锚点</div><div style="font-size:11.5px;color:var(--ink2);margin-top:3px">锚点正确率 &lt; 50% 的 Topic，逐节补锚点</div></div>
+            <div class="card"><div class="ghost">Phase C · 弱节 KP 深度</div><div style="font-size:11.5px;color:var(--ink2);margin-top:3px">节正确率 &lt; 50% 时做知识点深度覆盖</div></div>
+          </div>
+          <div class="note-in" style="margin-top:8px">退出条件：<b>已评估 Topic ≥ 80%</b> 即转日常期（daily）；未覆盖的 20% 在日常期继续补。摸底期间题量固定 3 题/日，以客观题为主。</div>
+
+          <div class="h2" style="margin-top:14px">Topic 摸底进度</div>
+          <table class="tb">
+            <tr><th>Topic</th><th>锚点知识点</th><th>状态</th><th>锚点正确率</th><th>判定</th></tr>
+            <tr><td>宇宙与地球</td><td>天体系统的层次结构</td><td><span class="tag ok">已评估</span></td><td>80%</td><td><span class="tag ok">基础较好</span></td></tr>
+            <tr><td>大气与天气气候</td><td>大气垂直分层</td><td><span class="tag ok">已评估</span></td><td>40%</td><td><span class="tag bad">薄弱 · 重点覆盖</span></td></tr>
+            <tr><td>水文与海洋</td><td>水循环的类型</td><td><span class="tag ok">已评估</span></td><td>67%</td><td><span class="tag warn">中等 · 正常推进</span></td></tr>
+            <tr><td>地貌与地表形态</td><td>流水地貌（侵蚀、堆积）</td><td><span class="tag ok">已评估</span></td><td>60%</td><td><span class="tag warn">中等 · 正常推进</span></td></tr>
+            <tr><td>植被土壤与自然环境</td><td>主要植被类型</td><td><span class="tag">待评估</span></td><td>—</td><td>—</td></tr>
+            <tr><td>人口与城镇化</td><td>世界人口分布特点</td><td><span class="tag">待评估</span></td><td>—</td><td>—</td></tr>
+            <tr><td>产业区位</td><td>农业区位因素</td><td><span class="tag">待评估</span></td><td>—</td><td>—</td></tr>
+            <tr><td>区域发展</td><td>区域的概念与特征</td><td><span class="tag">待评估</span></td><td>—</td><td>—</td></tr>
+          </table>
+          <div class="grid c3" style="margin-top:12px">
+            <div class="card"><div class="ghost">已覆盖 Topic ≥80% 后自动进入日常</div><div style="font-size:13px;font-weight:700;margin-top:2px">当前 25%</div></div>
+            <div class="card"><div class="ghost">摸底期内每日题量</div><div style="font-size:13px;font-weight:700;margin-top:2px">3 题 · 覆盖未评估 Topic</div></div>
+            <div class="card"><div class="ghost">摸底结束后</div><div style="font-size:13px;font-weight:700;margin-top:2px">按 PFA 掌握度排题</div></div>
+          </div>
+        </section>
+
+                <!-- ================= 项目一：出题与教师确认 ================= -->
+        <section class="screen" id="s-A-review" data-project="A" data-title="教研后台 · 出题与教师确认">
+          <div class="ghost">针对单个学生因材施教：先判定阶段 → 按掌握度分层选知识点 → 按目标正确率选题型与难度 → 双模型复核 → 教师确认下发 → 批改回写驱动次日题单</div>
+
+          <div class="card" style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-size:15px;font-weight:800">王思远 · 高一 · 人教版 · 地理</div>
+              <div class="ghost" style="margin-top:3px">第 13 学习日 · 阶段：日常（daily）· 昨日错题 2 道 · 平均掌握度 0.52</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+              <span class="tag t">动态题量 7 题（0.3≤均值&lt;0.7 → 7 题）</span>
+              <span class="tag b">题型分布：选择 3 / 填空 1 / 简答 1 / 读图 2</span>
+            </div>
+          </div>
+
+          <div class="grid c2" style="margin-top:12px">
+            <div class="card">
+              <div class="hf" style="font-size:12.5px;font-weight:800;margin-bottom:6px">阶段判定：评估期 vs 日常期</div>
+              <div class="ghost" style="margin:0 0 6px">评估期（assessment）四级摸底，满足「80% Topic 已评估」转日常</div>
+              <div style="font-size:11px;color:var(--ink2);line-height:1.85">
+                <b>Phase A</b> 每个未评估 Topic 抽 1 个锚点知识点（客观题）<br>
+                <b>Phase A+</b> 新锚定 Topic 内逐节补 1 个未测知识点<br>
+                <b>Phase B</b> 弱 Topic（锚点正确率 &lt; 50%）逐节补锚点<br>
+                <b>Phase C</b> 弱节（节正确率 &lt; 50%）做 KP 深度覆盖<br>
+                <span class="tag" style="margin-top:6px">当前学生：已过评估期 → 日常期</span>
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:12.5px;font-weight:800;margin-bottom:6px">日常期选题：四档分层 + 间隔重复 + 交替练习</div>
+              <div style="font-size:11px;color:var(--ink2);line-height:1.85">
+                ① 留 1 个槽位重做昨日错题（并给其前置知识点加权）<br>
+                ② 四档按权重随机：struggling 40% / learning 35% / proficient 15% / mastered 10%<br>
+                ③ 档内排序：前置加权 → 逾期天数 → 掌握度（越弱越前）<br>
+                ④ 交替练习：相邻两题取不同模块<br>
+                ⑤ 动态题量：均值 &lt;0.3 → 5 题；0.3–0.7 → 7 题；≥0.7 → 10 题<br>
+                <span class="tag warn" style="margin-top:6px">本学生：学习档 7 题，含 1 道昨错题</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="h2" style="margin-top:14px">今日题单（每道题的选题依据）</div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <table class="tb" style="border:none" id="planTable">
+              <tr><th>#</th><th>知识点</th><th>掌握度</th><th>档位</th><th>选题依据</th><th>题型</th><th>难度</th><th>复核</th><th>教师动作</th></tr>
+              <tr><td>1</td><td>气旋与反气旋<div class="ghost" style="margin:0">必修一 · 第二章</div></td><td><span class="tag bad">0.26</span></td><td>struggling</td><td>昨日错题重做（逾期 2 天）</td><td>选择题</td><td>偏难 · 目标P 0.3</td><td><span class="tag ok">通过</span></td><td><button class="btn ghost" data-act="redo">重生成</button></td></tr>
+              <tr><td>2</td><td>荒漠化的成因与防治<div class="ghost" style="margin:0">选择性必修二 · 第二章</div></td><td><span class="tag bad">0.31</span></td><td>struggling</td><td>四档抽样 · struggling</td><td>选择题</td><td>适中 · 目标P 0.5</td><td><span class="tag ok">通过</span></td><td><button class="btn ghost" data-act="redo">重生成</button></td></tr>
+              <tr><td>3</td><td>热力环流原理<div class="ghost" style="margin:0">必修一 · 第二章</div></td><td><span class="tag warn">0.45</span></td><td>learning</td><td>四档抽样 · learning（前置知识点加权）</td><td>填空题</td><td>适中 · 目标P 0.5</td><td><span class="tag ok">通过</span></td><td><button class="btn ghost" data-act="redo">重生成</button></td></tr>
+              <tr><td>4</td><td>大气垂直分层<div class="ghost" style="margin:0">必修一 · 第二章</div></td><td><span class="tag warn">0.52</span></td><td>learning</td><td>四档抽样 · learning</td><td>读图填空 <span class="tag b">有图</span></td><td>适中 · 目标P 0.5</td><td><span class="tag ok">通过</span></td><td><button class="btn ghost" data-act="redo">重生成</button></td></tr>
+              <tr><td>5</td><td>正午太阳高度角的变化<div class="ghost" style="margin:0">选择性必修一 · 第一章</div></td><td><span class="tag warn">0.58</span></td><td>learning</td><td>交替练习：与第 4 题不同模块</td><td>简答题</td><td>适中 · 目标P 0.5</td><td><span class="tag ok">通过</span></td><td><button class="btn ghost" data-act="redo">重生成</button></td></tr>
+              <tr><td>6</td><td>洋流的分类（暖流、寒流）<div class="ghost" style="margin:0">必修一 · 第三章</div></td><td><span class="tag ok">0.71</span></td><td>proficient</td><td>四档抽样 · proficient（保持覆盖）</td><td>填空题</td><td>偏易 · 目标P 0.8</td><td><span class="tag ok">通过</span></td><td><button class="btn ghost" data-act="redo">重生成</button></td></tr>
+              <tr style="background:#fff9f0"><td>7</td><td>天体系统的层次结构<div class="ghost" style="margin:0">必修一 · 第一章</div></td><td><span class="tag ok">0.93</span></td><td>mastered</td><td>四档抽样 · mastered（防遗忘）</td><td>选择题</td><td>偏难 · 目标P 0.3</td><td><span class="tag bad">未通过</span></td><td><button class="btn ghost" data-act="redo">重生成</button></td></tr>
+            </table>
+          </div>
+          <div class="note-in" style="background:#fdecea;color:#9c3225;margin-top:8px">第 7 题复核意见：题干与 3 道同知识点真题重复度过高；已记入 bad case 并重新生成（第 2 次生成中）。</div>
+
+          <div class="grid c2" style="margin-top:12px">
+            <div class="card">
+              <div style="font-size:12.5px;font-weight:800;margin-bottom:6px">难度是怎么定的</div>
+              <div style="font-size:11px;color:var(--ink2);line-height:1.85">
+                <b>知识点难度</b>（kp_difficulty：基础 / 中等 / 较难）只作为出题 profile 的上下文，不直接决定题目难度<br>
+                <b>题目难度由掌握度换算目标正确率</b>：P&lt;0.3 → 目标 P 0.8（偏易建档信心）；0.3–0.7 → 目标 P 0.5（适中）；&gt;0.7 → 目标 P 0.3（偏难挑战）<br>
+                <b>题库命中优先</b>：按 quality_score × (1 − |目标P − 历史正确率|) 排序，优先本学生未做过、使用 ≥3 次的成熟题<br>
+                <b>无命中才调用 LLM</b>：拼入待考查知识点 + 解析 + 10 道同知识点随机真题作为参考
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:12.5px;font-weight:800;margin-bottom:6px">题型与生成保障</div>
+              <div style="font-size:11px;color:var(--ink2);line-height:1.85">
+                <b>题型按档位加权</b>：struggling 偏选择（0.55）、proficient/mastered 偏读图与简答（各 0.35）<br>
+                <b>题单级兜底</b>：题量 ≥4 时四类题型各至少 1 道，读图题最多 2 道<br>
+                <b>生成失败三趟</b>：同题重试 → 同知识点换题型 → 同年级替代知识点补位（alt-KP）→ 仍失败入 1 小时重试队列<br>
+                <b>兜底红线</b>：最终有效题数 &lt; min(题量, 5) 时不下发，保留昨日题单
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div style="font-size:12.5px;font-weight:800;margin-bottom:6px">学生做完之后：批改 → 回写 → 次日题单</div>
+            <div class="grid c4">
+              <div><div class="ghost">1. 分题型批改</div><div style="font-size:11px;color:var(--ink2);line-height:1.7">选择：字母比对；填空：归一化 + 宽容匹配；简答：语义判断 + 考点命中，可给部分分</div></div>
+              <div><div class="ghost">2. 写答题记录</div><div style="font-size:11px;color:var(--ink2);line-height:1.7">答案、判分、批改 JSON、时间戳；重复提交幂等（只认首次批改）</div></div>
+              <div><div class="ghost">3. 更新掌握度</div><div style="font-size:11px;color:var(--ink2);line-height:1.7">PFA 重算 θ 与 P；按掌握度定复习间隔写 review_due_date</div></div>
+              <div><div class="ghost">4. 次日预生成</div><div style="font-size:11px;color:var(--ink2);line-height:1.7">批改完成后立即生成次日题单；20:00 推送到学生与家长</div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+            <button class="btn primary" id="btnPublish">确认下发（7 题）</button>
+            <button class="btn ghost" id="btnRedo">重生成未通过题</button>
+            <span class="ghost" id="reviewHint">教师确认后才下发学生端；异常题由教师处理</span>
+          </div>
+        </section>
+
+<!-- ================= 项目一：评测回归 ================= -->
+        <section class="screen" id="s-A-eval" data-project="A" data-title="教研后台 · 评测回归（固定评测集）">
+          <div class="ghost">每次改 Prompt / 出题策略 / 换模型，都在固定评测集上重跑，任一指标退化即回滚</div>
+          <div class="grid c4">
+            <div class="kpi"><div class="l">固定评测集</div><div class="v">300 题</div></div>
+            <div class="kpi"><div class="l">最近一次错误率</div><div class="v" style="color:var(--green)">1.8% <small>&lt; 2%</small></div></div>
+            <div class="kpi"><div class="l">答案一致率</div><div class="v">99.2%</div></div>
+            <div class="kpi"><div class="l">题型覆盖</div><div class="v">4 / 4</div></div>
+          </div>
+          <div class="h2" style="margin-top:14px">近 7 次回归 · 错误率</div>
+          <div class="wbars" style="height:88px">
+            <div class="wb"><i style="height:30px"></i><span>3.1%</span></div>
+            <div class="wb"><i style="height:24px"></i><span>2.6%</span></div>
+            <div class="wb"><i style="height:26px"></i><span>2.7%</span></div>
+            <div class="wb"><i style="height:18px"></i><span>2.1%</span></div>
+            <div class="wb"><i style="height:14px"></i><span>1.7%</span></div>
+            <div class="wb"><i style="height:16px"></i><span>1.9%</span></div>
+            <div class="wb"><i style="height:13px"></i><span>1.8%</span></div>
+          </div>
+          <div class="h2" style="margin-top:14px">bad case 记录（最近 3 条）</div>
+          <table class="tb">
+            <tr><th>题目</th><th>错误类型</th><th>复核意见</th><th>处理</th><th>时间</th></tr>
+            <tr><td>近地面风向与等压线关系（选择）</td><td><span class="tag bad">答案一致性</span></td><td>选项与答案矛盾；含未考查概念</td><td><span class="tag warn">重新生成</span></td><td>今日 06:02</td></tr>
+            <tr><td>大气受热过程（填空）</td><td><span class="tag bad">超纲</span></td><td>考查「太阳常数」，超出本年级教材</td><td><span class="tag ok">已通过</span></td><td>昨日 06:03</td></tr>
+            <tr><td>洋流对气候影响（简答）</td><td><span class="tag bad">格式</span></td><td>缺少作答要点，答案为空</td><td><span class="tag ok">已通过</span></td><td>前日 06:01</td></tr>
+          </table>
+        </section>
+
+                <!-- ================= 项目一：知识树与题库 ================= -->
+        <section class="screen" id="s-A-tree" data-project="A" data-title="教研后台 · 知识树与题库">
+          <div class="ghost">知识树按「学科 × 教材版本 × 年级」组织：模块 → 章 → 节 → 知识点；题库按「知识点 → 概念号 → 关系扩展 → 年级过滤 → 向量排序」检索</div>
+          <div class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px">
+            <span class="ghost" style="margin:0">学科</span>
+            <select class="fin" id="ktSubject" style="width:92px">
+              <option>地理</option><option>历史</option><option>政治</option>
+            </select>
+            <span class="ghost" style="margin:0">教材版本</span>
+            <select class="fin" id="ktEdition" style="width:118px">
+              <option value="">全部版本</option><option>人教版</option><option>湘教版</option><option>鲁教版</option><option>中图版</option>
+            </select>
+            <span class="ghost" style="margin:0">年级</span>
+            <select class="fin" id="ktGrade" style="width:88px">
+              <option>高一</option><option>高二</option><option>高三</option>
+            </select>
+            <span class="tag t" id="ktScope">人教版 · 5 模块 · 186 个知识点</span>
+            <span class="tag" id="ktBank">题库 313,104 题 · 已绑定知识点 91.5%</span>
+            <span class="ghost" style="margin-left:auto">概念层 1,220 · 优质图 5,634 · 图题绑定 147</span>
+          </div>
+          <div class="grid" style="grid-template-columns:322px 1fr;align-items:start;margin-top:10px">
+            <div class="card tree" style="padding:10px;max-height:560px;overflow:auto" id="ktTree"></div>
+            <div id="ktDetail"></div>
+          </div>
+        </section>
+
+        <!-- ================= 项目一：题库质量管理 ================= -->
+        <section class="screen" id="s-A-bank" data-project="A" data-title="教研后台 · 题库质量管理">
+          <div class="ghost">31.3 万题按质量分排序并可筛选题型 / 科目；知识点覆盖用颜色标出「优质题不足」的知识点</div>
+          <div class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px">
+            <input class="fin" id="bankSearch" placeholder="搜索题目内容…" style="width:190px">
+            <select class="fin" id="bankType" style="width:112px">
+              <option value="">全部题型</option>
+              <option value="choice">选择题</option>
+              <option value="fill">填空题</option>
+              <option value="image_fill">读图填空</option>
+              <option value="short_answer">简答题</option>
+            </select>
+            <select class="fin" id="bankSubject" style="width:96px">
+              <option>地理</option><option>历史</option><option>政治</option>
+            </select>
+            <button class="tag b" id="bankCoverageBtn">知识点覆盖</button>
+            <span class="ghost" style="margin-left:auto">共 313,104 题 · 按质量分排序 · 已绑定知识点 91.5%</span>
+          </div>
+
+          <div class="card" id="bankCoverage" style="margin-top:10px;display:none">
+            <div class="ghost">知识点题目覆盖（优质题 ≥ 3 次使用）</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px" id="bankCoverageList">
+              <span class="tag ok">天体系统的层次结构 14</span>
+              <span class="tag ok">热力环流原理 12</span>
+              <span class="tag ok">水循环的类型 11</span>
+              <span class="tag warn">气旋与反气旋 2</span>
+              <span class="tag warn">洋流的分类（暖流、寒流） 1</span>
+              <span class="tag bad">锋面气旋 0</span>
+              <span class="tag bad">正午太阳高度角的变化 0</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:10px;padding:0;overflow:hidden">
+            <table class="tb" style="border:none" id="bankTable">
+              <tr><th>题型</th><th>题目</th><th>知识点</th><th>质量分</th><th>难度</th><th>使用次数</th><th>答题数</th><th>正确率</th></tr>
+              <tr data-type="choice"><td>选择题</td><td style="max-width:280px">北半球气旋中心附近的气流运动方向是（　）</td><td><span class="tag b">气旋与反气旋</span></td><td><span class="tag ok">0.62</span></td><td><span class="tag bad">偏难 26%</span></td><td>12</td><td>41</td><td>26%</td></tr>
+              <tr data-type="choice"><td>选择题</td><td style="max-width:280px">大气垂直分层中，对流层顶部到约 50 千米为（　）</td><td><span class="tag b">大气垂直分层</span></td><td><span class="tag ok">0.55</span></td><td><span class="tag ok">适中 61%</span></td><td>14</td><td>47</td><td>61%</td></tr>
+              <tr data-type="image_fill"><td>读图填空 <span class="tag b">有图</span></td><td style="max-width:280px">图中等压线闭合、气流顺时针辐散，该天气系统为____</td><td><span class="tag b">气旋与反气旋</span></td><td><span class="tag warn">0.31</span></td><td><span class="tag ok">适中 38%</span></td><td>5</td><td>21</td><td>38%</td></tr>
+              <tr data-type="fill"><td>填空题</td><td style="max-width:280px">热力环流的根本原因是地面____不均。</td><td><span class="tag b">热力环流原理</span></td><td><span class="tag warn">0.44</span></td><td><span class="tag ok">适中 57%</span></td><td>7</td><td>25</td><td>57%</td></tr>
+              <tr data-type="short_answer"><td>简答题</td><td style="max-width:280px">简述热力环流的形成过程。</td><td><span class="tag b">热力环流原理</span></td><td><span class="tag ok">0.58</span></td><td><span class="tag ok">适中 35%</span></td><td>11</td><td>36</td><td>35%</td></tr>
+              <tr data-type="fill"><td>填空题</td><td style="max-width:280px">水循环的类型包括海陆间循环、____循环和海上内循环。</td><td><span class="tag b">水循环的类型</span></td><td><span class="tag ok">0.50</span></td><td><span class="tag b">偏易 63%</span></td><td>8</td><td>27</td><td>63%</td></tr>
+            </table>
+          </div>
+        </section>
+
+<!-- ================= 项目一：学生 H5（可作答） ================= -->
+        <section class="screen" id="s-A-h5" data-project="A" data-title="学生端 H5 · 今日作业">
+          <div class="ghost">手机端作业页 —— 可直接作答并提交，演示批改回流（数据为演示题）</div>
+          <div class="phone-wrap">
+            <div class="phone">
+              <div class="ph">
+                <div class="t">王思远 的学习</div>
+                <div class="m">高中地理 · 高一 · 每日练习 · 第 13 学习日 · 第 1 期</div>
+              </div>
+              <div class="pb">
+                <div class="prow"><span>今日 5 题</span><span id="h5Status">未提交</span></div>
+                <div class="seg"><span>历史</span><span class="on">地理</span><span>政治</span></div>
+
+                <div class="qcard" data-quiz="q1">
+                  <div class="qh"><span>1 · 选择题 · 20 分 · 气旋与反气旋</span><span class="tag" data-tag="q1">待作答</span></div>
+                  <div class="qt">北半球气旋中心附近的气流运动方向是（　）</div>
+                  <button class="opt" data-q="q1" data-opt="A"><span class="o"></span>A. 顺时针辐合</button>
+                  <button class="opt" data-q="q1" data-opt="B"><span class="o"></span>B. 逆时针辐合</button>
+                  <button class="opt" data-q="q1" data-opt="C"><span class="o"></span>C. 顺时针辐散</button>
+                  <button class="opt" data-q="q1" data-opt="D"><span class="o"></span>D. 逆时针辐散</button>
+                  <div class="corr" data-cor="q1"><b></b><span></span></div>
+                </div>
+
+                <div class="qcard" data-quiz="q2">
+                  <div class="qh"><span>2 · 填空题 · 20 分 · 大气垂直分层</span><span class="tag" data-tag="q2">待作答</span></div>
+                  <div class="qt">对流层顶部到约 50 千米高度为____层。</div>
+                  <input class="fin" data-q="q2" placeholder="输入答案">
+                  <div class="corr" data-cor="q2"><b></b><span></span></div>
+                </div>
+
+                <div class="qcard" data-quiz="q3">
+                  <div class="qh"><span>3 · 选择题 · 20 分 · 水循环</span><span class="tag" data-tag="q3">待作答</span></div>
+                  <div class="qt">下列水循环环节中，属于海陆间循环特有环节的是（　）</div>
+                  <button class="opt" data-q="q3" data-opt="A"><span class="o"></span>A. 蒸发</button>
+                  <button class="opt" data-q="q3" data-opt="B"><span class="o"></span>B. 水汽输送</button>
+                  <button class="opt" data-q="q3" data-opt="C"><span class="o"></span>C. 降水</button>
+                  <button class="opt" data-q="q3" data-opt="D"><span class="o"></span>D. 下渗</button>
+                  <div class="corr" data-cor="q3"><b></b><span></span></div>
+                </div>
+
+                <div class="qcard" data-quiz="q4">
+                  <div class="qh"><span>4 · 简答题 · 20 分 · 热力环流</span><span class="tag" data-tag="q4">待作答</span></div>
+                  <div class="qt">简述热力环流的形成过程。</div>
+                  <textarea class="fta" data-q="q4" placeholder="输入作答要点"></textarea>
+                  <div class="corr" data-cor="q4"><b></b><span></span></div>
+                </div>
+
+                <div class="qcard" data-quiz="q5">
+                  <div class="qh"><span>5 · 填空题 · 20 分 · 水循环类型</span><span class="tag" data-tag="q5">待作答</span></div>
+                  <div class="qt">水循环的类型包括海陆间循环、____循环和海上内循环。</div>
+                  <input class="fin" data-q="q5" placeholder="输入答案">
+                  <div class="corr" data-cor="q5"><b></b><span></span></div>
+                </div>
+
+                <div class="submitbar">
+                  <span id="h5Progress">已答 0 / 5</span>
+                  <button class="btn primary" id="btnSubmit">提交</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 项目一：学情报告 ================= -->
+        <section class="screen" id="s-A-report" data-project="A" data-title="家长端 · 学情报告">
+          <div class="ghost">批改完成后自动生成的周报 / 月报，推送给家长</div>
+          <div class="tbar" style="border:1px solid var(--line);border-radius:10px;margin-bottom:10px">
+            <button class="tag b" data-rep="week">学习周报</button>
+            <button class="tag" data-rep="month">学习月报</button>
+          </div>
+          <div class="rep" id="repWeek">
+            <div class="rh">
+              <div><h4>李雨桐 的学习周报</h4><p>高中地理 · 高一 · 第 1 期 · 第 1 周 · 2026-08-13 — 08-19</p></div>
+              <span class="tag t">家长可见 · 已推送</span>
+            </div>
+            <div class="rgrid">
+              <div class="rg"><div class="l">总题数</div><div class="v">35</div></div>
+              <div class="rg"><div class="l">正确率</div><div class="v" style="color:var(--green)">65%</div></div>
+              <div class="rg"><div class="l">活跃学习日</div><div class="v">7</div></div>
+              <div class="rg"><div class="l">本周新增掌握</div><div class="v">2 个</div></div>
+            </div>
+            <div class="sec-t">本周薄弱知识点</div>
+            <div class="wk"><span>热力环流原理</span><em>错 5 题</em></div>
+            <div class="wk"><span>气旋与反气旋</span><em>错 3 题</em></div>
+            <div class="wk"><span>天体系统的层次结构</span><em>错 1 题</em></div>
+            <div class="sec-t">学习建议</div>
+            <div style="font-size:11px;color:var(--ink2);background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:9px 11px">针对薄弱点先回顾课本概念，再做针对性练习；保持每日一练的节奏。</div>
+          </div>
+          <div class="rep" id="repMonth" style="display:none">
+            <div class="rh">
+              <div><h4>赵欣然 的学习月报</h4><p>高中地理 · 高一 · 第 1 期（30 学习日）· 2026-07-20 — 08-18</p></div>
+              <span class="tag t">家长可见 · 已推送</span>
+            </div>
+            <div class="rgrid">
+              <div class="rg"><div class="l">总题数</div><div class="v">155</div></div>
+              <div class="rg"><div class="l">正确率</div><div class="v" style="color:var(--green)">81%</div></div>
+              <div class="rg"><div class="l">活跃学习日</div><div class="v">30</div></div>
+              <div class="rg"><div class="l">阶段测评</div><div class="v">71.4 <span style="font-size:10px;color:var(--muted)">/100</span></div></div>
+            </div>
+            <div class="sec-t">本期薄弱知识点</div>
+            <div class="wk"><span>等压线与风向判断</span><em>错 3 题</em></div>
+            <div class="wk"><span>地球自转的方向、周期、速度</span><em>错 3 题</em></div>
+            <div class="wk"><span>板块构造学说</span><em>错 3 题</em></div>
+            <div class="sec-t">逐周正确率</div>
+            <div class="wbars">
+              <div class="wb"><i style="height:74%"></i><span>第1周 74%</span></div>
+              <div class="wb"><i style="height:82%"></i><span>第2周 82%</span></div>
+              <div class="wb"><i style="height:82%"></i><span>第3周 82%</span></div>
+              <div class="wb"><i style="height:80%"></i><span>第4周 80%</span></div>
+            </div>
+            <div class="sec-t">下一期建议</div>
+            <div style="font-size:11px;color:var(--ink2);background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:9px 11px">进入第 2 期：优先补强等压线与风向判断，保持每日 5 题节奏，阶段测评前完成一轮错题重练。</div>
+          </div>
+        </section>
+
+        <!-- ================= 项目二：数据助手（可对话） ================= -->
+        <section class="screen" id="s-B-chat" data-project="B" data-title="数据助手 · 对话查数">
+          <div class="chat-wrap">
+            <div class="chat-head">
+              <span class="av">AI</span>
+              <div><div class="t">经营数据助手</div><div class="s">自然语言查数 · 数字由数据库计算 · 只读权限</div></div>
+              <span class="tag t" style="margin-left:auto">在线</span>
+            </div>
+            <div class="chat-body" id="chatBody">
+              <div class="msg ai"><span class="av">AI</span><div class="bubble">你好，我是经营数据助手。可以直接问：本周消课率、在读人数、出勤率、续班意向等。我会先确认口径再出数。</div></div>
+            </div>
+            <div class="quick" id="quickAsk">
+              <button data-ask="q1">高二地理上周各老师消课率</button>
+              <button data-ask="q2">本月在读学员有多少</button>
+              <button data-ask="q3">高三物理班出勤率为什么下降</button>
+            </div>
+            <div class="chat-in">
+              <input id="chatInput" placeholder="输入问题，例如：本月在读学员有多少">
+              <button id="chatSend">发送</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 项目二：指标口径与同义词 ================= -->
+        <section class="screen" id="s-B-metrics" data-project="B" data-title="数据助手 · 指标口径与同义词">
+          <div class="ghost">先把口径统一，再让 Agent 干活：同一个问题不同人问，数字必须完全一致</div>
+          <div class="grid c2">
+            <div class="card">
+              <div class="h2" style="margin-top:0">四类统计维度</div>
+              <table class="tb">
+                <tr><th>维度</th><th>口径说明</th><th>示例</th></tr>
+                <tr><td>学员</td><td>按在读状态 / 年级 / 渠道归属</td><td>高一 · 渠道 A</td></tr>
+                <tr><td>课程班级</td><td>按班型 / 学科 / 开课周期</td><td>高二地理 · 周末班</td></tr>
+                <tr><td>教师</td><td>按授课教师 / 班级负责人</td><td>张老师</td></tr>
+                <tr><td>渠道</td><td>按报名来源渠道</td><td>渠道 A / 转介绍</td></tr>
+              </table>
+            </div>
+            <div class="card">
+              <div class="h2" style="margin-top:0">权限与时间换算</div>
+              <table class="tb">
+                <tr><th>角色</th><th>可见范围</th><th>查询权限</th></tr>
+                <tr><td>校长</td><td>全机构</td><td>只读</td></tr>
+                <tr><td>运营</td><td>本渠道 / 本年级</td><td>只读</td></tr>
+                <tr><td>班主任</td><td>本班学员</td><td>只读</td></tr>
+              </table>
+              <div style="margin-top:8px;font-size:11.5px;color:var(--ink2)">
+                <div style="background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:8px 10px">
+                  「本学期」→ 2026-09-01 ~ 至今<br>「上月」→ 2026-10-01 ~ 2026-10-31<br>「上周」→ 周一至周日
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="h2" style="margin-top:14px">日常说法 → 标准指标</div>
+          <table class="tb">
+            <tr><th>日常说法</th><th>标准指标</th><th>计算口径</th><th>状态</th></tr>
+            <tr><td>消课率</td><td>课时消耗率</td><td>已完成课时 ÷ 应排课时</td><td><span class="tag ok">已映射</span></td></tr>
+            <tr><td>续班率</td><td>续费转化率</td><td>到期续费人数 ÷ 到期人数</td><td><span class="tag ok">已映射</span></td></tr>
+            <tr><td>掉课 / 流失</td><td>流失率</td><td>停课 / 退费人数 ÷ 期初在读</td><td><span class="tag ok">已映射</span></td></tr>
+            <tr><td>在读</td><td>在读学员数</td><td>有有效课包且本期有课消记录</td><td><span class="tag ok">已映射</span></td></tr>
+            <tr><td>出勤率</td><td>实到率</td><td>实到人次 ÷ 应到人次</td><td><span class="tag ok">已映射</span></td></tr>
+          </table>
+        </section>
+
+        <!-- ================= 项目二：评测看板 ================= -->
+        <section class="screen" id="s-B-eval" data-project="B" data-title="数据助手 · 评测看板（120 组）">
+          <div class="ghost">120 组「问题—标准 SQL」固定测试题，每次改 Prompt 或换模型都重跑；双人独立打分</div>
+          <div class="grid c4">
+            <div class="kpi"><div class="l">数字准确率</div><div class="v" style="color:var(--green)">96%</div></div>
+            <div class="kpi"><div class="l">单一维度归因</div><div class="v">88%</div></div>
+            <div class="kpi"><div class="l">模型版本</div><div class="v" style="font-size:15px">V4.1 Flash</div></div>
+            <div class="kpi"><div class="l">较 V3.2</div><div class="v">+3 <small>93% → 96%</small></div></div>
+          </div>
+          <div class="grid c2" style="margin-top:12px">
+            <div class="card">
+              <div class="h2" style="margin-top:0">错误归因分布</div>
+              <div class="wbars" style="height:70px">
+                <div class="wb"><i style="height:26px"></i><span>指标理解 4 题</span></div>
+                <div class="wb"><i style="height:18px"></i><span>时间解析 3 题</span></div>
+                <div class="wb"><i style="height:14px"></i><span>SQL 生成 2 题</span></div>
+              </div>
+              <div class="ghost" style="margin-top:8px">120 题中错 9 题；跨维度归因类问题只给明细，不计入数字准确率</div>
+            </div>
+            <div class="card">
+              <div class="h2" style="margin-top:0">最近错题（示例）</div>
+              <table class="tb">
+                <tr><th>问题</th><th>错误类型</th><th>原因</th></tr>
+                <tr><td>上月各渠道续班率</td><td>指标理解</td><td>「续班率」被理解为「续费金额占比」</td></tr>
+                <tr><td>本学期高一出勤</td><td>时间解析</td><td>「本学期」被解析为自然年</td></tr>
+                <tr><td>本周各老师消课</td><td>SQL 生成</td><td>漏 join 班级表导致教师维度缺失</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <div class="h2" style="margin-top:0">上线后使用变化</div>
+            <div class="grid c3">
+              <div><div class="ghost">高频查数响应</div><div style="font-size:16px;font-weight:800">约 2 小时 → 30 秒级</div></div>
+              <div><div class="ghost">管理层日均主动查数</div><div style="font-size:16px;font-weight:800">约 3 次 → 8 次</div></div>
+              <div><div class="ghost">周报</div><div style="font-size:16px;font-weight:800">手工汇总 → 自动生成推送</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 项目二：周报推送 ================= -->
+        <section class="screen" id="s-B-weekly" data-project="B" data-title="数据助手 · 周报推送">
+          <div class="ghost">每周自动汇总经营指标，推送到管理层群</div>
+          <div class="card" style="max-width:720px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:10px">
+              <div><div style="font-size:14px;font-weight:800">管理层周报 · 08-11 ~ 08-17</div><div class="ghost" style="margin-top:2px">系统自动生成 · 已推送至管理层群</div></div>
+              <span class="tag ok">已推送</span>
+            </div>
+            <div class="grid c4" style="margin-top:11px">
+              <div class="kpi"><div class="l">在读学员</div><div class="v">286</div></div>
+              <div class="kpi"><div class="l">本周消课率</div><div class="v">82%</div></div>
+              <div class="kpi"><div class="l">出勤率</div><div class="v">94%</div></div>
+              <div class="kpi"><div class="l">续班意向</div><div class="v">19 人</div></div>
+            </div>
+            <div class="note-in" style="margin-top:11px">本周关注：高三物理班出勤率 87%，低于均值 7 个百分点；渠道 A 新签 6 人，转化率较上周提升 12%。</div>
+            <div class="grid c3" style="margin-top:11px">
+              <div><div class="ghost">高频查数响应</div><div style="font-size:14px;font-weight:800">30 秒级（原约 2 小时）</div></div>
+              <div><div class="ghost">本周自动解答问题</div><div style="font-size:14px;font-weight:800">41 个</div></div>
+              <div><div class="ghost">数字准确率</div><div style="font-size:14px;font-weight:800">96%（120 组评测）</div></div>
+            </div>
+            <div class="h2" style="margin-top:14px">各年级在读分布</div>
+            <div class="chart">
+              <div class="col"><i style="height:88px"></i>高一 118</div>
+              <div class="col"><i style="height:76px"></i>高二 101</div>
+              <div class="col"><i style="height:50px"></i>高三 67</div>
+            </div>
+          </div>
+        </section>
+
+
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  'use strict';
+
+  var PROJECTS = {
+    A: { label: '经纬智学 · 教研工作流', nav: [
+      ['s-A-dash', '教研后台 · 首页', '▦'],
+      ['s-A-assess', '教研后台 · 摸底评估', '◎'],
+      ['s-A-review', '教研后台 · 出题与确认', '☑'],
+      ['s-A-weak', '教研后台 · 薄弱点诊断', '⁂'],
+      ['s-A-tree', '教研后台 · 知识树题库', '▤'],
+      ['s-A-bank', '教研后台 · 题库质量', '▥'],
+      ['s-A-h5', '学生端 H5 · 今日作业', '✎'],
+      ['s-A-report', '家长端 · 学情报告', '▥'],
+      ['s-A-eval', '教研后台 · 评测回归', '◫']
+    ]},
+    B: { label: '教育机构经营数据 Agent', nav: [
+      ['s-B-chat', '数据助手 · 对话查数', '◈'],
+      ['s-B-metrics', '数据助手 · 指标口径', '◍'],
+      ['s-B-eval', '数据助手 · 评测看板', '◫'],
+      ['s-B-weekly', '数据助手 · 周报推送', '▦']
+    ]}
+  };
+
+  var state = { project: 'A', screen: 's-A-dash', answered: {} };
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function renderNav() {
+    var cfg = PROJECTS[state.project];
+    var html = '';
+    for (var i = 0; i < cfg.nav.length; i++) {
+      var it = cfg.nav[i];
+      html += '<div class="snav' + (it[0] === state.screen ? ' active' : '') + '" data-screen="' + it[0] + '"><span class="ic">' + it[2] + '</span>' + it[1] + '</div>';
+    }
+    $('navList').innerHTML = html;
+    var items = document.querySelectorAll('.snav');
+    for (var j = 0; j < items.length; j++) {
+      items[j].addEventListener('click', function (e) {
+        showScreen(e.currentTarget.getAttribute('data-screen'));
+      });
+    }
+  }
+
+  function projectOf(screenId) {
+    var el = document.getElementById(screenId);
+    return el ? el.getAttribute('data-project') : 'A';
+  }
+
+  function showScreen(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    state.screen = id;
+    state.project = projectOf(id);
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+    el.classList.add('active');
+    renderNav();
+    var tabs = document.querySelectorAll('.proj-tab');
+    for (var t = 0; t < tabs.length; t++) {
+      tabs[t].classList.toggle('active', tabs[t].getAttribute('data-project') === state.project);
+    }
+    $('crumb').innerHTML = '<b>' + PROJECTS[state.project].label + '</b> <span class="dot">›</span> ' + (el.getAttribute('data-title') || '');
+    $('stage').scrollTop = 0;
+  }
+
+  /* ---------- 项目切换 ---------- */
+  var tabs = document.querySelectorAll('.proj-tab');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener('click', function (e) {
+      var p = e.currentTarget.getAttribute('data-project');
+      if (p === state.project) return;
+      showScreen(PROJECTS[p].nav[0][0]);
+    });
+  }
+
+  /* ---------- 学生行点击 ---------- */
+  var rows = document.querySelectorAll('tr[data-student]');
+  for (var r = 0; r < rows.length; r++) {
+    rows[r].addEventListener('click', function (e) {
+      var name = e.currentTarget.getAttribute('data-student');
+      $('stuName').textContent = name;
+      $('stuMeta').textContent = '高一 · 地理 / 历史 / 政治 · 人教版 · 第 13 学习日';
+      showScreen('s-A-student');
+    });
+  }
+
+  /* ---------- 薄弱点学科切换 ---------- */
+  var subjBtns = document.querySelectorAll('[data-subj]');
+  for (var s = 0; s < subjBtns.length; s++) {
+    subjBtns[s].addEventListener('click', function (e) {
+      var subj = e.currentTarget.getAttribute('data-subj');
+      var bs = document.querySelectorAll('[data-subj]');
+      for (var b = 0; b < bs.length; b++) bs[b].className = 'tag' + (bs[b].getAttribute('data-subj') === subj ? ' b' : '');
+      var ps = document.querySelectorAll('#s-A-weak [data-panel]');
+      for (var p = 0; p < ps.length; p++) ps[p].style.display = ps[p].getAttribute('data-panel') === subj ? '' : 'none';
+    });
+  }
+
+  /* ---------- 知识树与题库 ---------- */
+  var KT_TREE = {
+  "地理": {
+    "必修 第一册（自然地理基础）": {
+      "第一章 宇宙中的地球": {
+        "第1节 地球的宇宙环境": [
+          "天体系统的层次结构",
+          "地球在太阳系中的位置",
+          "地球上存在生命的条件"
+        ],
+        "第2节 太阳对地球的影响": [
+          "太阳辐射对地球的影响",
+          "太阳活动（黑子、耀斑）对地球的影响"
+        ],
+        "第3节 地球的历史": [
+          "地层与化石",
+          "地质年代表",
+          "地球的演化历程"
+        ],
+        "第4节 地球的圈层结构": [
+          "地球的内部圈层（地壳、地幔、地核）",
+          "地球的外部圈层（大气圈、水圈、生物圈）"
+        ]
+      },
+      "第二章 地球上的大气": {
+        "第1节 大气的组成和垂直分层": [
+          "大气的组成成分",
+          "大气垂直分层（对流层、平流层、高层大气）",
+          "各层的温度变化和特点"
+        ],
+        "第2节 大气受热过程和大气运动": [
+          "太阳辐射、地面辐射、大气逆辐射",
+          "大气对太阳辐射的削弱作用",
+          "大气对地面的保温作用",
+          "热力环流原理",
+          "等压线与风向判断",
+          "高空风与近地面风的区别"
+        ],
+        "第3节 天气系统": [
+          "锋面系统（冷锋、暖锋、准静止锋）",
+          "气旋与反气旋",
+          "锋面气旋"
+        ]
+      },
+      "第三章 地球上的水": {
+        "第1节 水循环": [
+          "水循环的类型（海陆间循环、陆地内循环、海上内循环）",
+          "水循环的主要环节",
+          "水循环的地理意义"
+        ],
+        "第2节 海水的性质": [
+          "海水的温度分布规律及影响因素",
+          "海水的盐度分布规律及影响因素",
+          "海水的密度分布规律"
+        ],
+        "第3节 海水的运动": [
+          "波浪、潮汐",
+          "洋流的分类（暖流、寒流）",
+          "世界洋流分布规律",
+          "洋流对地理环境的影响"
+        ]
+      },
+      "第四章 地貌": {
+        "第1节 常见地貌类型": [
+          "流水地貌（侵蚀、堆积）",
+          "风成地貌（风蚀、风积）",
+          "海岸地貌",
+          "喀斯特地貌"
+        ],
+        "第2节 地貌的观察": [
+          "地貌观察的顺序",
+          "等高线地形图的判读"
+        ]
+      },
+      "第五章 植被与土壤": {
+        "第1节 植被": [
+          "主要植被类型（森林、草原、荒漠）",
+          "植被与自然环境的相互关系"
+        ],
+        "第2节 土壤": [
+          "土壤的物质组成",
+          "土壤的形成因素",
+          "土壤剖面结构",
+          "我国的土壤分布"
+        ]
+      },
+      "第六章 自然灾害": {
+        "第1节 气象灾害": [
+          "台风（成因、结构、影响）",
+          "寒潮",
+          "干旱",
+          "洪涝"
+        ],
+        "第2节 地质灾害": [
+          "地震",
+          "滑坡",
+          "泥石流",
+          "地质灾害的关联性"
+        ]
+      }
+    },
+    "必修 第二册（人文地理基础）": {
+      "第一章 人口": {
+        "第1节 人口分布": [
+          "世界人口分布特点",
+          "影响人口分布的因素"
+        ],
+        "第2节 人口迁移": [
+          "人口迁移的概念与分类",
+          "影响人口迁移的因素（推拉理论）",
+          "人口迁移对地理环境的影响"
+        ],
+        "第3节 人口容量": [
+          "环境承载力",
+          "环境人口容量",
+          "合理人口容量"
+        ]
+      },
+      "第二章 乡村和城镇": {
+        "第1节 城乡空间结构": [
+          "城镇内部空间结构（功能区）",
+          "乡村内部空间结构",
+          "城乡空间结构的影响因素"
+        ],
+        "第2节 城镇化": [
+          "城镇化的概念与标志",
+          "城镇化进程的阶段特点",
+          "发达与发展中国家城镇化的差异",
+          "城镇化对地理环境的影响"
+        ],
+        "第3节 地域文化与城乡景观": [
+          "地域文化的含义",
+          "地域文化在城乡景观中的体现"
+        ]
+      },
+      "第三章 产业区位因素": {
+        "第1节 农业区位因素及其变化": [
+          "农业区位因素（自然、社会经济）",
+          "农业区位选择",
+          "农业区位因素的变化"
+        ],
+        "第2节 工业区位因素及其变化": [
+          "工业区位因素",
+          "工业区位选择",
+          "工业区位因素的变化",
+          "工业集聚与分散"
+        ],
+        "第3节 服务业区位因素": [
+          "服务业的分类",
+          "服务业区位因素"
+        ]
+      },
+      "第四章 交通运输布局与区域发展": {
+        "第1节 区域发展对交通运输布局的影响": [
+          "交通运输方式的选择",
+          "区域发展对交通布局的影响"
+        ],
+        "第2节 交通运输布局对区域发展的影响": [
+          "交通运输对聚落的影响",
+          "交通运输对商业网点布局的影响"
+        ]
+      },
+      "第五章 环境与发展": {
+        "第1节 人类面临的主要环境问题": [
+          "环境问题的类型",
+          "全球性环境问题"
+        ],
+        "第2节 走向人地协调——可持续发展": [
+          "人地关系思想演变",
+          "可持续发展的内涵与原则",
+          "中国可持续发展实践"
+        ],
+        "第3节 中国国家发展战略举例": [
+          "主体功能区",
+          "长江经济带发展战略",
+          "海洋强国战略"
+        ]
+      }
+    },
+    "选择性必修1 自然地理基础": {
+      "第一章 地球的运动": {
+        "第1节 地球的自转和公转": [
+          "地球自转的方向、周期、速度",
+          "地球公转的方向、周期、速度",
+          "黄赤交角"
+        ],
+        "第2节 地球运动的地理意义（一）": [
+          "昼夜交替",
+          "地方时与时区",
+          "地转偏向力"
+        ],
+        "第3节 地球运动的地理意义（二）": [
+          "正午太阳高度角的变化",
+          "昼夜长短的变化",
+          "四季更替和五带划分"
+        ]
+      },
+      "第二章 地表形态的塑造": {
+        "第1节 岩石圈物质循环": [
+          "岩石的类型（岩浆岩、沉积岩、变质岩）",
+          "岩石圈物质循环过程"
+        ],
+        "第2节 内力作用与地表形态": [
+          "板块构造学说",
+          "褶皱与断层",
+          "板块运动对地表形态的影响"
+        ],
+        "第3节 外力作用与地表形态": [
+          "风化作用",
+          "侵蚀作用与侵蚀地貌",
+          "搬运作用",
+          "堆积作用与堆积地貌"
+        ],
+        "第4节 地表形态与人类活动": [
+          "地表形态对聚落分布的影响",
+          "地表形态对交通线路的影响",
+          "人类活动对地表形态的影响"
+        ]
+      },
+      "第三章 大气的运动": {
+        "第1节 气压带和风带的形成": [
+          "三圈环流",
+          "气压带和风带的分布",
+          "气压带和风带的季节移动"
+        ],
+        "第2节 气压带和风带对气候的影响": [
+          "单一气压带控制的气候",
+          "单一风带控制的气候",
+          "气压带和风带交替控制的气候"
+        ],
+        "第3节 季风环流": [
+          "东亚季风",
+          "南亚季风",
+          "季风对气候的影响"
+        ]
+      },
+      "第四章 水的运动": {
+        "第1节 陆地水体及其相互关系": [
+          "陆地水体的类型",
+          "河流的主要补给类型",
+          "陆地水体之间的相互补给"
+        ],
+        "第2节 洋流": [
+          "世界洋流分布规律（风海流、密度流、补偿流）",
+          "厄尔尼诺和拉尼娜现象"
+        ]
+      },
+      "第五章 自然环境的整体性与差异性": {
+        "第1节 自然环境的整体性": [
+          "自然环境各要素的相互关系",
+          "自然环境的整体功能"
+        ],
+        "第2节 自然环境的地域差异性": [
+          "纬度地带性（赤道到两极）",
+          "经度地带性（沿海到内陆）",
+          "垂直地带性",
+          "非地带性因素"
+        ]
+      }
+    },
+    "选择性必修2 区域发展": {
+      "第一章 区域与区域发展": {
+        "第1节 区域的含义和类型": [
+          "区域的概念与特征",
+          "区域的类型（自然区域、经济区域、行政区域）"
+        ],
+        "第2节 区域差异与区域发展": [
+          "区域差异的比较方法",
+          "区域发展阶段的划分"
+        ],
+        "第3节 区域联系与区域协同发展": [
+          "区域联系的内容和方式",
+          "区域协同发展的途径"
+        ]
+      },
+      "第二章 资源、环境与区域发展": {
+        "第1节 区域发展的自然环境基础": [
+          "自然资源对区域发展的影响",
+          "自然环境对区域发展的影响"
+        ],
+        "第2节 资源枯竭型地区的可持续发展": [
+          "资源枯竭型地区的特征",
+          "资源枯竭型地区转型发展的途径"
+        ],
+        "第3节 生态脆弱区的综合治理": [
+          "荒漠化的成因与防治",
+          "水土流失的成因与防治",
+          "湿地的保护"
+        ]
+      },
+      "第三章 城市、产业与区域发展": {
+        "第1节 城市的辐射功能": [
+          "城市在区域中的作用",
+          "城市辐射功能的影响因素",
+          "中心城市对区域发展的带动作用"
+        ],
+        "第2节 产业结构与产业升级": [
+          "产业结构的含义与分类",
+          "产业结构升级的规律",
+          "产业转移对区域发展的影响"
+        ]
+      },
+      "第四章 区际联系与区域协调发展": {
+        "第1节 流域内协调发展": [
+          "流域的综合开发",
+          "流域内协调发展的措施"
+        ],
+        "第2节 资源跨区域调配": [
+          "南水北调",
+          "西气东输",
+          "西电东送",
+          "资源跨区域调配对区域发展的影响"
+        ],
+        "第3节 国际合作": [
+          "经济全球化与国际合作",
+          "\"一带一路\"倡议"
+        ]
+      }
+    },
+    "选择性必修3 资源、环境与国家安全": {
+      "第一章 自然环境与人类社会": {
+        "第1节 自然环境的服务功能": [
+          "自然环境的供给服务",
+          "自然环境的调节服务",
+          "自然环境的文化服务"
+        ],
+        "第2节 自然资源及其利用": [
+          "自然资源的分类",
+          "自然资源的属性",
+          "自然资源的合理利用"
+        ],
+        "第3节 环境问题及其危害": [
+          "环境问题的产生机制",
+          "主要环境问题及其危害"
+        ]
+      },
+      "第二章 资源安全与国家安全": {
+        "第1节 水资源安全": [
+          "我国水资源的分布特点",
+          "水资源安全的威胁",
+          "保障水资源安全的措施"
+        ],
+        "第2节 能源安全": [
+          "我国能源结构特点",
+          "能源安全的挑战",
+          "保障能源安全的措施"
+        ],
+        "第3节 粮食安全": [
+          "我国粮食生产的现状",
+          "粮食安全的威胁",
+          "保障粮食安全的措施"
+        ]
+      },
+      "第三章 环境安全与国家安全": {
+        "第1节 环境污染与国家安全": [
+          "大气污染及其防治",
+          "水污染及其防治",
+          "土壤污染及其防治"
+        ],
+        "第2节 全球气候变化与国家安全": [
+          "全球气候变暖的原因",
+          "全球气候变暖的影响",
+          "应对全球气候变化的措施"
+        ],
+        "第3节 生态保护与国家安全": [
+          "生物多样性的保护",
+          "生态修复的主要措施"
+        ]
+      },
+      "第四章 保障国家安全的资源、环境战略与行动": {
+        "第1节 保障资源安全的战略与行动": [
+          "资源安全的战略措施"
+        ],
+        "第2节 保障环境安全的战略与行动": [
+          "环境安全的战略措施",
+          "公众参与和环保行动"
+        ]
+      }
+    }
+  },
+  "历史": {
+    "纲要（上）· 中国古代史": {
+      "第一单元 从中华文明起源到秦汉统一": {
+        "第1课 中华文明的起源与早期国家": [
+          "中华文明多元一体格局",
+          "早期国家的产生与特征",
+          "商周的政治制度"
+        ],
+        "第2课 诸侯争霸与变法运动": [
+          "春秋战国时期的政治变革",
+          "商鞅变法",
+          "百家争鸣"
+        ],
+        "第3课 秦统一多民族封建国家的建立": [
+          "秦的统一与中央集权制度",
+          "秦朝的暴政与速亡"
+        ]
+      },
+      "第二单元 三国两晋南北朝的民族交融与隋唐统一": {
+        "第4课 三国两晋南北朝的政权更迭与民族交融": [
+          "三国两晋南北朝的政权更迭",
+          "民族交融与北魏孝文帝改革"
+        ],
+        "第5课 隋唐时期的统一与繁荣": [
+          "隋唐的统一",
+          "贞观之治",
+          "科举制的创立与完善"
+        ]
+      }
+    },
+    "纲要（上）· 中国近现代史": {
+      "第五单元 晚清时期的内忧外患与救亡图存": {
+        "第16课 鸦片战争与列强的侵略": [
+          "鸦片战争",
+          "《南京条约》及影响",
+          "第二次鸦片战争"
+        ],
+        "第17课 太平天国运动与洋务运动": [
+          "太平天国运动",
+          "洋务运动"
+        ]
+      },
+      "第七单元 新民主主义革命": {
+        "第20课 五四运动与中国共产党的诞生": [
+          "五四运动",
+          "中国共产党的诞生"
+        ],
+        "第21课 南京国民政府的统治与红军长征": [
+          "国民革命",
+          "红军长征"
+        ]
+      }
+    },
+    "纲要（下）· 世界史": {
+      "第一单元 古代文明的产生与发展": {
+        "第1课 文明的产生与早期发展": [
+          "古代文明的产生",
+          "大河文明的特征"
+        ],
+        "第2课 古代世界的帝国与文明的交流": [
+          "古代帝国的兴衰",
+          "文明交流的方式与影响"
+        ]
+      },
+      "第二单元 中古时期的世界": {
+        "第3课 中古时期的欧洲": [
+          "封君封臣制度",
+          "西欧庄园经济"
+        ],
+        "第4课 中古时期的亚洲": [
+          "阿拉伯帝国",
+          "奥斯曼帝国的兴起"
+        ]
+      }
+    }
+  },
+  "政治": {
+    "必修1 中国特色社会主义": {
+      "第一单元 中国特色社会主义的开创与发展": {
+        "第1课 社会主义从空想到科学、从理论到实践的发展": [
+          "科学社会主义",
+          "资本主义社会的基本矛盾"
+        ],
+        "第2课 只有社会主义才能救中国": [
+          "新民主主义革命",
+          "社会主义制度的确立"
+        ]
+      },
+      "第二单元 中国特色社会主义新时代": {
+        "第3课 只有中国特色社会主义才能发展中国": [
+          "改革开放",
+          "中国特色社会主义道路"
+        ],
+        "第4课 实现中华民族伟大复兴的中国梦": [
+          "中国特色社会主义进入新时代",
+          "中华民族伟大复兴的中国梦"
+        ]
+      }
+    },
+    "必修2 经济与社会": {
+      "第一单元 生产资料所有制与经济体制": {
+        "第1课 我国的生产资料所有制": [
+          "公有制为主体、多种所有制经济共同发展",
+          "国有企业改革"
+        ],
+        "第2课 我国的社会主义市场经济体制": [
+          "市场配置资源",
+          "政府的经济职能"
+        ]
+      },
+      "第二单元 经济发展与社会进步": {
+        "第3课 我国的经济发展": [
+          "新发展理念",
+          "建设现代化经济体系"
+        ],
+        "第4课 我国的个人收入分配与社会保障": [
+          "按劳分配为主体、多种分配方式并存",
+          "社会保障体系"
+        ]
+      }
+    },
+    "必修3 政治与法治": {
+      "第一单元 中国共产党的领导": {
+        "第1课 历史和人民的选择": [
+          "中国共产党的领导",
+          "党的执政地位的确立"
+        ],
+        "第2课 中国共产党的先进性": [
+          "党的宗旨与执政理念",
+          "党员的先锋模范作用"
+        ]
+      },
+      "第二单元 人民当家作主": {
+        "第3课 坚持人民民主专政": [
+          "人民当家作主",
+          "人民代表大会制度",
+          "民族区域自治制度",
+          "基层群众自治制度"
+        ]
+      },
+      "第三单元 全面依法治国": {
+        "第4课 法治中国建设": [
+          "全面依法治国",
+          "法治政府与法治社会"
+        ]
+      }
+    },
+    "必修4 哲学与文化": {
+      "第一单元 探索世界与把握规律": {
+        "第1课 时代精神的精华": [
+          "哲学的基本问题",
+          "马克思主义哲学"
+        ],
+        "第2课 探究世界的本质": [
+          "世界的物质性",
+          "物质与意识的关系"
+        ],
+        "第3课 把握世界的规律": [
+          "联系的观点",
+          "发展的观点",
+          "矛盾的观点"
+        ]
+      },
+      "第二单元 认识社会与价值选择": {
+        "第4课 探索认识的奥秘": [
+          "实践与认识",
+          "真理及其特征"
+        ],
+        "第5课 寻觅社会的真谛": [
+          "社会存在与社会意识",
+          "社会基本矛盾运动"
+        ],
+        "第6课 实现人生的价值": [
+          "价值观的导向作用",
+          "人生价值的实现"
+        ]
+      }
+    }
+  }
+};
+
+  var KT_DIFF = { basic: '基础', medium: '中等', advanced: '较难' };
+  var KT_KP = {
+    '气旋与反气旋': {
+      concept: 'C087', diff: 'advanced',
+      core: '北半球气旋逆时针辐合上升，多阴雨天气；反气旋顺时针辐散下沉，多晴朗天气。',
+      mis: ['近地面与高空气流方向混淆', '把气旋中心当成高压中心'],
+      qs: [
+        { t: '选择题', q: 0.62, use: 12, ans: 41, rate: 0.26, stem: '北半球气旋中心附近的气流运动方向是（　）', src: '2024 全国乙卷' },
+        { t: '选择题', q: 0.48, use: 8, ans: 33, rate: 0.41, stem: '反气旋控制下的天气特点是（　）', src: '2023 湖北模拟' },
+        { t: '读图填空', q: 0.31, use: 5, ans: 21, rate: 0.38, stem: '图中等压线闭合、气流顺时针辐散，该天气系统为____', src: '2022 广东卷', img: true }
+      ]
+    },
+    '大气垂直分层（对流层、平流层、高层大气）': {
+      concept: 'C042', diff: 'medium',
+      core: '对流层气温随高度递减、天气现象集中；平流层气温随高度上升、气流水平运动；高层大气电离层反射无线电波。',
+      mis: ['把气温递减规律与平流层混淆'],
+      qs: [
+        { t: '选择题', q: 0.55, use: 14, ans: 47, rate: 0.61, stem: '大气垂直分层中，对流层顶部到约 50 千米为（　）', src: '2024 全国甲卷' },
+        { t: '填空题', q: 0.4, use: 9, ans: 30, rate: 0.48, stem: '对流层大气运动以____运动为主。', src: '2023 湖南模拟' },
+        { t: '简答题', q: 0.5, use: 6, ans: 18, rate: 0.44, stem: '简述对流层与平流层的主要差异。', src: '2021 浙江卷' }
+      ]
+    },
+    '热力环流原理': {
+      concept: 'C045', diff: 'medium',
+      core: '地面冷热不均引起空气垂直运动，产生同一水平面气压差，形成水平气压梯度力，大气由高压流向低压。',
+      mis: ['忽略「水平气压梯度力」这一环节', '认为热力环流只发生在白天'],
+      qs: [
+        { t: '简答题', q: 0.58, use: 11, ans: 36, rate: 0.35, stem: '简述热力环流的形成过程。', src: '2024 新课标卷' },
+        { t: '填空题', q: 0.44, use: 7, ans: 25, rate: 0.57, stem: '热力环流的根本原因是地面____不均。', src: '2023 江苏模拟' },
+        { t: '选择题', q: 0.5, use: 6, ans: 22, rate: 0.52, stem: '近地面受热地区气压状况是（　）', src: '2022 福建卷' }
+      ]
+    },
+    '水循环的类型（海陆间循环、陆地内循环、海上内循环）': {
+      concept: 'C051', diff: 'basic',
+      core: '海陆间循环、陆地内循环、海上内循环三类；水汽输送是海陆间循环特有环节。',
+      mis: ['把水汽输送与降水混淆'],
+      qs: [
+        { t: '选择题', q: 0.58, use: 13, ans: 44, rate: 0.44, stem: '下列属于海陆间循环特有环节的是（　）', src: '2024 湖南卷' },
+        { t: '填空题', q: 0.5, use: 8, ans: 27, rate: 0.63, stem: '水循环的类型包括海陆间循环、____循环和海上内循环。', src: '2023 江西模拟' }
+      ]
+    },
+    '洋流的分类（暖流、寒流）': {
+      concept: 'C058', diff: 'medium',
+      core: '按性质划分暖流与寒流：暖流由低纬流向高纬、增温增湿；寒流相反。',
+      mis: ['把暖流与寒流的判断依据记成「洋流方向」而非「水温相对高低」'],
+      qs: [
+        { t: '填空题', q: 0.46, use: 9, ans: 28, rate: 0.45, stem: '按性质划分，从低纬流向高纬的洋流属于____流。', src: '2024 山东模拟' },
+        { t: '选择题', q: 0.42, use: 6, ans: 19, rate: 0.39, stem: '暖流对沿岸气候的影响是（　）', src: '2022 辽宁卷' }
+      ]
+    }
+  };
+
+  var ktState = { subject: '地理', edition: '', grade: '高一', selected: '气旋与反气旋' };
+
+  function ktCountKp(subject) {
+    var t = KT_TREE[subject], n = 0;
+    for (var m in t) for (var c in t[m]) for (var s in t[m][c]) n += t[m][c][s].length;
+    return n;
+  }
+  function ktModules(subject) {
+    var mods = Object.keys(KT_TREE[subject]);
+    if (subject !== '地理') return mods;
+    return mods.slice(0, { '高一': 2, '高二': 4, '高三': 5 }[ktState.grade] || 5);
+  }
+  function ktFind(kp) {
+    var t = KT_TREE[ktState.subject];
+    for (var m in t) for (var c in t[m]) for (var s in t[m][c]) {
+      if (t[m][c][s].indexOf(kp) !== -1) return { mod: m, ch: c, sec: s };
+    }
+    return null;
+  }
+  function ktSt(kp) {
+    if (['气旋与反气旋', '锋面气旋', '荒漠化的成因与防治'].indexOf(kp) !== -1) return 'bad';
+    if (['热力环流原理', '洋流的分类（暖流、寒流）', '城镇化的概念与标志', '正午太阳高度角的变化'].indexOf(kp) !== -1) return 'warn';
+    return 'ok';
+  }
+
+  function ktRenderTree() {
+    var tree = KT_TREE[ktState.subject];
+    var mods = ktModules(ktState.subject);
+    var html = '';
+    for (var mi = 0; mi < mods.length; mi++) {
+      var mod = mods[mi];
+      var open = mi === 0;
+      html += '<div class="tnode ' + (open ? 'open' : '') + '" data-mod="' + mi + '"><span class="ar">▶</span><span class="nm">' + mod + '</span><span class="cnt">' + Object.keys(tree[mod]).length + ' 章</span></div>';
+      html += '<div class="tkids ' + (open ? 'open' : '') + '" data-modkids="' + mi + '">';
+      var chs = Object.keys(tree[mod]);
+      for (var ci = 0; ci < chs.length; ci++) {
+        var ch = chs[ci];
+        var chOpen = mi === 0 && ci === 0;
+        html += '<div class="tnode ' + (chOpen ? 'open' : '') + '" data-ch="' + mi + '-' + ci + '"><span class="ar">▶</span><span class="nm" style="font-size:11.5px">' + ch + '</span><span class="cnt">' + Object.keys(tree[mod][ch]).length + ' 节</span></div>';
+        html += '<div class="tkids ' + (chOpen ? 'open' : '') + '" data-chkids="' + mi + '-' + ci + '">';
+        for (var sec in tree[mod][ch]) {
+          html += '<div style="margin:4px 0 6px;border-left:2px solid #e3e9f3;padding-left:8px">';
+          html += '<div class="ghost" style="margin:0 0 4px">' + sec + '</div>';
+          var kps = tree[mod][ch][sec];
+          for (var ki = 0; ki < kps.length; ki++) {
+            var kp = kps[ki];
+            html += '<div class="kp ' + (kp === ktState.selected ? 'on' : '') + '" data-kp="' + kp + '"><span class="st ' + ktSt(kp) + '"></span>' + kp + '</div>';
+          }
+          html += '</div>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+    $('ktTree').innerHTML = html;
+
+    var mods2 = document.querySelectorAll('#ktTree .tnode[data-mod]');
+    for (var a = 0; a < mods2.length; a++) {
+      mods2[a].addEventListener('click', function (e) {
+        var el = e.currentTarget;
+        el.classList.toggle('open');
+        var k = el.getAttribute('data-mod');
+        var kids = document.querySelector('#ktTree .tkids[data-modkids="' + k + '"]');
+        if (kids) kids.classList.toggle('open');
+      });
+    }
+    var chs2 = document.querySelectorAll('#ktTree .tnode[data-ch]');
+    for (var b = 0; b < chs2.length; b++) {
+      chs2[b].addEventListener('click', function (e) {
+        var el = e.currentTarget;
+        el.classList.toggle('open');
+        var k = el.getAttribute('data-ch');
+        var kids = document.querySelector('#ktTree .tkids[data-chkids="' + k + '"]');
+        if (kids) kids.classList.toggle('open');
+      });
+    }
+    var kps2 = document.querySelectorAll('#ktTree .kp');
+    for (var c2 = 0; c2 < kps2.length; c2++) {
+      kps2[c2].addEventListener('click', function (e) {
+        ktState.selected = e.currentTarget.getAttribute('data-kp');
+        ktRenderTree();
+        ktRenderDetail();
+      });
+    }
+  }
+
+  function ktRenderDetail() {
+    var kp = ktState.selected;
+    var pos = ktFind(kp);
+    var data = KT_KP[kp] || { concept: '—', diff: 'medium', core: '', mis: [], qs: [] };
+    var html = '';
+    html += '<div class="card" style="display:flex;justify-content:space-between;align-items:flex-start">';
+    html += '<div><div style="font-size:14.5px;font-weight:800">' + kp + '</div>';
+    html += '<div class="ghost" style="margin-top:3px">' + (pos ? pos.mod + ' › ' + pos.ch + ' › ' + pos.sec : '—') + '</div></div>';
+    html += '<div style="display:flex;gap:6px;flex-wrap:wrap">';
+    html += '<span class="tag b">概念号 ' + data.concept + '</span>';
+    html += '<span class="tag">难度：' + (KT_DIFF[data.diff] || '中等') + '</span>';
+    html += '<span class="tag t">' + (ktState.edition || '人教版') + '</span>';
+    html += '</div></div>';
+
+    if (data.core) {
+      html += '<div class="card" style="margin-top:10px"><div class="ghost">知识点卡片（概念定义 / 教学要点）</div>' +
+        '<div style="font-size:12px;color:var(--ink2);margin-top:4px">' + data.core + '</div>';
+      if (data.mis && data.mis.length) {
+        html += '<div class="ghost" style="margin-top:8px">常见误区</div><div style="font-size:11.5px;color:#8a4b06">' + data.mis.join('；') + '</div>';
+      }
+      html += '</div>';
+    }
+
+    html += '<div class="card" style="margin-top:10px"><div class="ghost">题库检索链路（出题时如何取参考题）</div>' +
+      '<div style="font-size:11px;color:var(--ink2);margin-top:4px;line-height:1.9">知识点 → 概念号 ' + data.concept + '（跨版本归一）→ question_bank_kp 过滤（质量分 ≥ 1）→ KP 关系扩展（prerequisite / related，权重 ≥ 0.6）→ 年级过滤（grade_modules）→ FAISS 向量排序取 top-5</div></div>';
+
+    var qn = data.qs ? data.qs.length : 0;
+    html += '<div class="h2" style="margin-top:14px">绑定题目 <span class="sub">样例 ' + qn + ' 条 · 站点绑定 ' + ktBound() + ' 题</span></div>';
+    html += '<div class="card" style="padding:0;overflow:hidden"><table class="tb" style="border:none">';
+    html += '<tr><th>题型</th><th>题目</th><th>质量分</th><th>难度</th><th>使用</th><th>答题数</th><th>正确率</th></tr>';
+    if (qn) {
+      for (var i = 0; i < data.qs.length; i++) {
+        var q = data.qs[i];
+        var dl = q.rate < 0.3 ? '<span class="tag bad">偏难</span>' : q.rate > 0.8 ? '<span class="tag b">偏易</span>' : '<span class="tag ok">适中</span>';
+        var ql = q.q >= 0.5 ? '<span class="tag ok">优质 ' + q.q.toFixed(2) + '</span>' : q.q >= 0.2 ? '<span class="tag warn">中等 ' + q.q.toFixed(2) + '</span>' : '<span class="tag">待评估</span>';
+        html += '<tr><td>' + q.t + (q.img ? ' <span class="tag b">有图</span>' : '') + '</td>' +
+          '<td style="max-width:300px"><div style="font-size:11.5px">' + q.stem + '</div><div class="ghost" style="margin:2px 0 0">' + q.src + ' · ' + kp + '</div></td>' +
+          '<td>' + ql + '</td><td>' + dl + '</td><td>' + q.use + '</td><td>' + q.ans + '</td><td>' + Math.round(q.rate * 100) + '%</td></tr>';
+      }
+    } else {
+      html += '<tr><td colspan="7" class="ghost">该知识点暂无绑定题目样例</td></tr>';
+    }
+    html += '</table></div>';
+    $('ktDetail').innerHTML = html;
+  }
+
+  function ktBound() {
+    var base = { '气旋与反气旋': 62, '大气垂直分层（对流层、平流层、高层大气）': 46, '热力环流原理': 58, '水循环的类型（海陆间循环、陆地内循环、海上内循环）': 55, '洋流的分类（暖流、寒流）': 40 };
+    return base[ktState.selected] || 23;
+  }
+
+  function ktRefreshScope() {
+    var mods = ktModules(ktState.subject);
+    var edition = ktState.edition || (ktState.subject === '地理' ? '人教版' : '统编版');
+    var kpN = 0;
+    for (var i = 0; i < mods.length; i++) {
+      var t = KT_TREE[ktState.subject][mods[i]];
+      for (var c in t) for (var s in t[c]) kpN += t[c][s].length;
+    }
+    $('ktScope').textContent = edition + ' · ' + mods.length + ' 模块 · ' + kpN + ' 个知识点 · ' + ktState.grade;
+    var bank = { '地理': '题库 313,104 题 · 已绑定知识点 91.5%', '历史': '题库 313,104 题 · 已绑定知识点 88.4%', '政治': '题库 313,104 题 · 已绑定知识点 86.9%' };
+    $('ktBank').textContent = bank[ktState.subject];
+  }
+
+  $('ktSubject').addEventListener('change', function (e) {
+    ktState.subject = e.target.value;
+    ktState.selected = '气旋与反气旋';
+    var first = Object.keys(KT_TREE[ktState.subject])[0];
+    if (!ktFind('气旋与反气旋') && first) {
+      var t = KT_TREE[ktState.subject][first];
+      for (var c in t) { var s = Object.keys(t[c])[0]; if (s) { ktState.selected = t[c][s][0]; break; } }
+    }
+    ktRefreshScope();
+    ktRenderTree();
+    ktRenderDetail();
+  });
+  $('ktEdition').addEventListener('change', function (e) {
+    ktState.edition = e.target.value;
+    ktRefreshScope();
+    ktRenderDetail();
+  });
+  $('ktGrade').addEventListener('change', function (e) {
+    ktState.grade = e.target.value;
+    ktRefreshScope();
+    ktRenderTree();
+    ktRenderDetail();
+  });
+  ktRefreshScope();
+  ktRenderTree();
+  ktRenderDetail();
+
+  /* ---------- 学生 H5 作答 ---------- */
+  var QUIZ = [
+    { id: 'q1', type: 'choice', answer: 'B', kp: '气旋与反气旋',
+      ansText: 'B. 逆时针辐合', analysis: '北半球气旋逆时针辐合上升，多阴雨天气；反气旋顺时针辐散。' },
+    { id: 'q2', type: 'fill', answers: ['平流层', '平流'], kp: '大气垂直分层',
+      ansText: '平流层', analysis: '对流层顶到约 50 千米为平流层，臭氧层主要分布于此。' },
+    { id: 'q3', type: 'choice', answer: 'B', kp: '水循环',
+      ansText: 'B. 水汽输送', analysis: '水汽输送把海洋水汽带到陆地上空，是海陆间循环的特有环节。' },
+    { id: 'q4', type: 'short', keywords: ['冷热', '不均', '气压', '环流'], kp: '热力环流',
+      ansText: '地面冷热不均 → 空气上升或下沉 → 同一水平面产生气压差 → 大气由高压流向低压形成环流', analysis: '根本原因是地面冷热不均，核心环节是水平气压梯度力。' },
+    { id: 'q5', type: 'fill', answers: ['陆地内', '陆地内循环'], kp: '水循环类型',
+      ansText: '陆地内', analysis: '水循环分为海陆间循环、陆地内循环和海上内循环三种类型。' }
+  ];
+  var submitted = false;
+
+  function quizById(id) {
+    for (var i = 0; i < QUIZ.length; i++) if (QUIZ[i].id === id) return QUIZ[i];
+    return null;
+  }
+
+  function answeredCount() {
+    var c = 0;
+    for (var i = 0; i < QUIZ.length; i++) {
+      var v = state.answered[QUIZ[i].id];
+      if (v !== undefined && String(v).trim() !== '') c++;
+    }
+    return c;
+  }
+
+  function refreshProgress() {
+    var c = answeredCount();
+    $('h5Progress').textContent = '已答 ' + c + ' / 5';
+    $('btnSubmit').disabled = submitted || c < QUIZ.length;
+  }
+
+  var optBtns = document.querySelectorAll('.opt');
+  for (var o = 0; o < optBtns.length; o++) {
+    optBtns[o].addEventListener('click', function (e) {
+      if (submitted) return;
+      var btn = e.currentTarget;
+      var q = btn.getAttribute('data-q');
+      var grp = document.querySelectorAll('.opt[data-q="' + q + '"]');
+      for (var g = 0; g < grp.length; g++) grp[g].classList.remove('on');
+      btn.classList.add('on');
+      state.answered[q] = btn.getAttribute('data-opt');
+      var tag = document.querySelector('[data-tag="' + q + '"]');
+      if (tag) { tag.className = 'tag b'; tag.textContent = '已作答'; }
+      refreshProgress();
+    });
+  }
+
+  var inputs = document.querySelectorAll('.fin, .fta');
+  for (var i2 = 0; i2 < inputs.length; i2++) {
+    inputs[i2].addEventListener('input', function (e) {
+      if (submitted) return;
+      var q = e.currentTarget.getAttribute('data-q');
+      state.answered[q] = e.currentTarget.value;
+      var v = String(state.answered[q] || '').trim();
+      var tag = document.querySelector('[data-tag="' + q + '"]');
+      if (tag) {
+        tag.className = v ? 'tag b' : 'tag';
+        tag.textContent = v ? '已作答' : '待作答';
+      }
+      refreshProgress();
+    });
+  }
+
+  function judge(item, val) {
+    var v = String(val || '').trim();
+    if (!v) return { level: 'bad', text: '未作答' };
+    if (item.type === 'choice') {
+      return v === item.answer ? { level: 'ok', text: '正确' } : { level: 'bad', text: '错误' };
+    }
+    if (item.type === 'fill') {
+      for (var i = 0; i < item.answers.length; i++) {
+        if (v.indexOf(item.answers[i]) !== -1) return { level: 'ok', text: '正确' };
+      }
+      return { level: 'bad', text: '错误' };
+    }
+    var hit = 0;
+    for (var j = 0; j < item.keywords.length; j++) if (v.indexOf(item.keywords[j]) !== -1) hit++;
+    if (hit >= 3) return { level: 'ok', text: '正确' };
+    if (hit >= 2) return { level: 'partial', text: '基本正确' };
+    return { level: 'bad', text: '错误' };
+  }
+
+  var CORR_TEXT = {
+    ok: { title: '回答正确', body: '要点已更新，相关知识点掌握度提升。' },
+    partial: { title: '基本正确', body: '要点基本完整，注意补充「气压梯度力 / 环流」等关键表述。' },
+    bad: { title: '回答错误', body: '建议对照课本回顾该知识点，再做一道同类题巩固。' }
+  };
+
+  $('btnSubmit').addEventListener('click', function () {
+    if (submitted) return;
+    if (answeredCount() < QUIZ.length) { toast('还有 ' + (QUIZ.length - answeredCount()) + ' 题未作答'); return; }
+    submitted = true;
+    $('btnSubmit').disabled = true;
+    $('btnSubmit').textContent = '提交中…';
+    $('h5Status').textContent = '批改中…';
+    toast('已提交，正在批改…');
+
+    var score = 0;
+    setTimeout(function () {
+      $('h5Status').textContent = '已批改';
+      for (var i = 0; i < QUIZ.length; i++) {
+        (function (item, idx) {
+          setTimeout(function () {
+            var res = judge(item, state.answered[item.id]);
+            var corr = document.querySelector('.corr[data-cor="' + item.id + '"]');
+            corr.className = 'corr show ' + (res.level === 'ok' ? 'good' : res.level === 'partial' ? 'warn' : 'bad');
+            corr.querySelector('b').textContent = (res.level === 'ok' ? '回答正确 · 20 分' : res.level === 'partial' ? '基本正确 · 12 分' : '回答错误 · 0 分');
+            var extra = (res.level !== 'ok' ? '<br><span class="s">正确答案：' + item.ansText + '</span>' : '') +
+                        '<br><span class="s">解析：' + item.analysis + '</span>';
+            corr.querySelector('span').innerHTML = CORR_TEXT[res.level].body + extra;
+            var tag = document.querySelector('[data-tag="' + item.id + '"]');
+            tag.className = 'tag ' + (res.level === 'ok' ? 'ok' : res.level === 'partial' ? 'warn' : 'bad');
+            tag.textContent = res.text;
+            if (res.level === 'ok') score += 20; else if (res.level === 'partial') score += 12;
+            if (idx === QUIZ.length - 1) {
+              $('h5Status').textContent = '已批改 · 得分 ' + score + ' / 100';
+              $('btnSubmit').textContent = '已提交';
+            }
+          }, 500 + idx * 420);
+        })(QUIZ[i], i);
+      }
+    }, 700);
+  });
+
+  /* ---------- 报告切换 ---------- */
+  var repBtns = document.querySelectorAll('[data-rep]');
+  for (var rb = 0; rb < repBtns.length; rb++) {
+    repBtns[rb].addEventListener('click', function (e) {
+      var key = e.currentTarget.getAttribute('data-rep');
+      var bs = document.querySelectorAll('[data-rep]');
+      for (var b = 0; b < bs.length; b++) bs[b].className = 'tag' + (bs[b].getAttribute('data-rep') === key ? ' b' : '');
+      $('repWeek').style.display = key === 'week' ? '' : 'none';
+      $('repMonth').style.display = key === 'month' ? '' : 'none';
+    });
+  }
+
+  /* ---------- 题库质量 ---------- */
+  var bankCoverageBtn = document.getElementById('bankCoverageBtn');
+  if (bankCoverageBtn) {
+    bankCoverageBtn.addEventListener('click', function () {
+      var el = document.getElementById('bankCoverage');
+      var show = el.style.display === 'none';
+      el.style.display = show ? '' : 'none';
+      bankCoverageBtn.className = show ? 'tag b' : 'tag';
+    });
+  }
+  var bankType = document.getElementById('bankType');
+  if (bankType) {
+    bankType.addEventListener('change', function () {
+      var t = bankType.value;
+      var rows = document.querySelectorAll('#bankTable tr[data-type]');
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].style.display = (!t || rows[i].getAttribute('data-type') === t) ? '' : 'none';
+      }
+    });
+  }
+
+  /* ---------- 出题确认 ---------- */
+  var btnPublish = document.getElementById('btnPublish');
+  if (btnPublish) {
+    btnPublish.addEventListener('click', function () {
+      btnPublish.disabled = true;
+      btnPublish.textContent = '已下发';
+      toast('题单已下发学生端 · 20:00 推送到学生与家长');
+    });
+  }
+  var redoBtns = document.querySelectorAll('[data-act="redo"]');
+  for (var ri = 0; ri < redoBtns.length; ri++) {
+    redoBtns[ri].addEventListener('click', function (e) {
+      var b = e.currentTarget;
+      b.disabled = true;
+      b.textContent = '重生成中…';
+      toast('已提交重新生成，bad case 已记录');
+    });
+  }
+  var btnRedo = document.getElementById('btnRedo');
+  if (btnRedo) {
+    btnRedo.addEventListener('click', function () {
+      toast('已提交重生成：失败题依次重试 → 换题型 → 同年级替代知识点补位');
+    });
+  }
+
+  /* ---------- 数据助手对话 ---------- */
+  var chatBody = $('chatBody');
+
+  function addUser(text) {
+    var el = document.createElement('div');
+    el.className = 'msg user';
+    el.innerHTML = '<span class="av">我</span><div class="bubble"></div>';
+    el.querySelector('.bubble').textContent = text;
+    chatBody.appendChild(el);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function addAI(html, cb) {
+    var el = document.createElement('div');
+    el.className = 'msg ai';
+    el.innerHTML = '<span class="av">AI</span><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+    chatBody.appendChild(el);
+    chatBody.scrollTop = chatBody.scrollHeight;
+    setTimeout(function () {
+      el.querySelector('.bubble').innerHTML = html;
+      chatBody.scrollTop = chatBody.scrollHeight;
+      if (cb) cb(el);
+    }, 650);
+  }
+
+  function chartHtml(title, items) {
+    var html = '<div class="h">' + title + '</div><div class="chart">';
+    for (var i = 0; i < items.length; i++) {
+      html += '<div class="col"><i style="height:' + items[i][1] + 'px"' + (items[i][2] ? ' class="warn"' : '') + '></i>' + items[i][0] + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function respond(raw) {
+    var q = String(raw || '').trim();
+    if (!q) return;
+    addUser(q);
+
+    if (q.indexOf('消课') !== -1) {
+      addAI('<div class="h">先确认口径再查</div>「上周」按周一至周日理解，即 08-11 ~ 08-17；「消课率」取标准口径：已完成课时 ÷ 应排课时。范围：高二 · 地理。<br><br><button class="btn ghost" id="confirmQuery" style="margin-top:2px">按此口径查询</button>', function (el) {
+        var btn = el.querySelector('#confirmQuery');
+        if (btn) btn.addEventListener('click', function () {
+          addUser('按这个口径查');
+          addAI(chartHtml('高二地理 · 08-11 ~ 08-17 · 各老师消课率', [['张老师 92%', 72], ['李老师 88%', 64], ['王老师 79%', 52], ['赵老师 71%', 40, 1]]) +
+            '<div class="note-in">结论：赵老师消课率 71%，低于均值 82%，主因是本周两节班课顺延，建议核对排课记录。</div>' +
+            '<div class="note-in" style="background:#fff">执行过程：识别指标 ✓ → 解析维度与时间 ✓ → 生成 SQL（只读）✓ → 解读结果 ✓</div>' +
+            '<div class="note-in" style="background:#fff">查询结构：metric=消课率 · dims=教师×班级 · period=2026-08-11 ~ 08-17 · 数字由数据库计算，模型不参与</div>');
+        });
+      });
+      return;
+    }
+
+    if (q.indexOf('在读') !== -1 || q.indexOf('学员') !== -1) {
+      addAI('<div class="h">本月在读学员</div><div style="font-size:22px;font-weight:800">286 人</div>较上月 +12 人。按年级：高一 118 · 高二 101 · 高三 67。' +
+        '<div class="note-in" style="background:#fff">执行过程：识别指标 ✓ → 解析维度与时间 ✓ → 生成 SQL（只读）✓ → 解读结果 ✓</div>' +
+        '<div class="note-in" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;background:#0f1c2e;color:#a7b6cc">SELECT COUNT(DISTINCT student_id) FROM student_pkg<br>WHERE month = &quot;2026-12&quot; AND has_active_pkg<br>  AND attended_this_month = 1</div>' +
+        '<div class="note-in">口径：本月在读 = 有有效课包且本月有课消记录的学员。</div>');
+      return;
+    }
+
+    if (q.indexOf('出勤') !== -1 || q.indexOf('下降') !== -1 || q.indexOf('原因') !== -1) {
+      addAI('<div class="h">这类问题只提供明细，由人判断</div>「出勤率下降的原因」属于跨维度归因，我不做推测。给你高三物理班近四周明细：<div class="note-in">08-11 周：出勤 87%（请假 3 人 · 缺勤 2 人）<br>08-04 周：出勤 92%（请假 2 人）<br>07-28 周：出勤 95%<br>07-21 周：出勤 94%<br>明细可在「出勤明细」页按学生导出。</div>');
+      return;
+    }
+
+    if (q.indexOf('续费') !== -1 || q.indexOf('续班') !== -1) {
+      addAI('<div class="h">续班意向</div><div style="font-size:22px;font-weight:800">19 人</div>本周到期学员 23 人，已明确续费意向 19 人（83%），待跟进 4 人。<div class="note-in">口径：续班意向 = 本周到期且已表达续费意向的学员数。</div>');
+      return;
+    }
+
+    addAI('<div class="h">需要再确认一句</div>想查的指标我还没完全对上。可以换个说法，例如：「本月在读学员」「本周消课率」「出勤率」；或直接点下方快捷问题。');
+  }
+
+  function ask(raw) {
+    var v = String(raw || '').trim();
+    if (!v) return;
+    $('chatInput').value = '';
+    respond(v);
+  }
+
+  $('chatSend').addEventListener('click', function () { ask($('chatInput').value); });
+  $('chatInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') ask($('chatInput').value); });
+  var quicks = document.querySelectorAll('#quickAsk button');
+  for (var qb = 0; qb < quicks.length; qb++) {
+    quicks[qb].addEventListener('click', function (e) { ask(e.currentTarget.textContent); });
+  }
+
+  /* ---------- 启动 ---------- */
+  showScreen('s-A-dash');
+})();
+</script>
+</body>
+</html>
