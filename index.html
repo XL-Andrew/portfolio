@@ -124,9 +124,28 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .cite .sqlbox>summary::before{content:"▸ ";color:var(--muted)}
 .cite .sqlbox[open]>summary::before{content:"▾ "}
 .cite pre{margin:6px 0 0;background:#0f1c2e;color:#a7b6cc;border-radius:7px;padding:9px 10px;font-size:9.5px;line-height:1.7;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.review-actions{position:fixed;top:76px;right:24px;z-index:45;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 10px 28px rgba(16,24,40,.14)}
-.review-hint{font-size:11px;color:var(--muted);margin-top:8px}
-@media (max-width:900px){.review-actions{left:12px;right:12px;top:auto;bottom:12px;justify-content:flex-end}}
+.rp-badge{display:inline-block;font-size:9px;color:#15803d;background:#e8f6ee;border:1px solid #c6e9d4;border-radius:6px;padding:2px 7px}
+.rp-sec{margin-top:11px}
+.rp-sec h5{font-size:10.5px;font-weight:800;color:var(--ink);margin-bottom:6px}
+.rp-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rp-stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.rp-stat .l{font-size:9px;color:var(--muted)}
+.rp-stat .v{font-size:16px;font-weight:800;margin-top:2px;letter-spacing:-.3px}
+.rp-weak{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.rp-weak .n{font-size:11px;font-weight:800;color:var(--ink)}
+.rp-weak .d{font-size:9.5px;color:var(--muted);margin-top:3px;line-height:1.65}
+.rp-weak .badge{float:right;font-size:9px;color:#b42318;background:#fdecea;border-radius:6px;padding:1px 6px}
+.rp-tip{background:#eef4ff;border:1px solid #d6e2fb;border-radius:10px;padding:9px 11px;font-size:10px;color:#2749a8;line-height:1.7}
+.rp-bars{display:flex;gap:8px;align-items:flex-end;height:78px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.rp-bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:8.5px;color:var(--muted)}
+.rp-bars .b i{display:block;width:100%;background:#2f5fd0;border-radius:4px 4px 0 0}
+.review-bar{position:sticky;top:-16px;z-index:20;display:flex;align-items:center;gap:12px;margin:-16px -18px 14px;padding:11px 18px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.review-bar .who{display:flex;flex-direction:column;gap:1px;min-width:0}
+.review-bar .who b{font-size:13px;color:var(--ink);white-space:nowrap}
+.review-bar .who span{font-size:11px;color:var(--muted);white-space:nowrap}
+.review-bar .grow{flex:1}
+.review-bar .hint{font-size:11px;color:var(--muted)}
+@media (max-width:900px){.review-bar .hint{display:none}.review-bar .who span{display:none}}
 .seg{display:flex;background:#e9edf4;border-radius:9px;padding:2px;margin-bottom:9px}
 .seg span{flex:1;text-align:center;font-size:10.5px;padding:5px 0;border-radius:7px;color:#64748b;cursor:pointer}
 .seg .on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -376,7 +395,14 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
                 <!-- ================= 项目一：出题与教师确认 ================= -->
         <section class="screen" id="s-A-review" data-project="A" data-title="教研后台 · 出题与教师确认">
-          <div style="height:46px"></div>
+          <div class="review-bar">
+            <div class="who"><b>王思远 · 高一 · 人教版 · 地理</b><span>第 13 学习日 · 今日题单 7 题 · 1 题复核未通过</span></div>
+            <span class="tag bad">待确认</span>
+            <div class="grow"></div>
+            <span class="hint">教师确认后才下发学生端</span>
+            <button class="btn ghost" id="btnRedo">重生成未通过题</button>
+            <button class="btn primary" id="btnPublish">确认下发（7 题）</button>
+          </div>
           <div class="ghost">针对单个学生因材施教：先判定阶段 → 按掌握度分层选知识点 → 按目标正确率选题型与难度 → 双模型复核 → 教师确认下发 → 批改回写驱动次日题单</div>
 
           <div class="card" style="display:flex;justify-content:space-between;align-items:flex-start">
@@ -461,11 +487,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
             </div>
           </div>
 
-          <div class="review-hint" id="reviewHint">教师确认后才下发学生端；异常题由教师处理</div>
-          <div class="review-actions">
-            <button class="btn primary" id="btnPublish">确认下发（7 题）</button>
-            <button class="btn ghost" id="btnRedo">重生成未通过题</button>
-          </div>
+
         </section>
 
 <!-- ================= 项目一：知识树与题库 ================= -->
@@ -565,55 +587,83 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
           </div>
         </section>
 
-        <!-- ================= 项目一：学情报告 ================= -->
+        <!-- ================= 项目一：家长端学情报告（手机端） ================= -->
         <section class="screen" id="s-A-report" data-project="A" data-title="家长端 · 学情报告">
-          <div class="ghost">批改完成后自动生成的周报 / 月报，推送给家长</div>
-          <div class="tbar" style="border:1px solid var(--line);border-radius:10px;margin-bottom:10px">
-            <button class="tag b" data-rep="week">学习周报</button>
-            <button class="tag" data-rep="month">学习月报</button>
-          </div>
-          <div class="rep" id="repWeek">
-            <div class="rh">
-              <div><h4>李雨桐 的学习周报</h4><p>高中地理 · 高一 · 第 1 期 · 第 1 周 · 2026-08-13 — 08-19</p></div>
-              <span class="tag t">家长可见 · 已推送</span>
+          <div class="ghost">家长在微信里点开链接看到的就是这一页 —— 移动端单列，先看结论再看薄弱点，不做表格堆砌</div>
+          <div class="phone-wrap">
+            <div class="phone">
+              <div class="ph">
+                <div class="t" id="repTitle">李雨桐 的学习周报</div>
+                <div class="m" id="repMeta">高中地理 · 高一 · 第 1 周期第 1 周 · 2026-08-13 — 08-19</div>
+              </div>
+              <div class="pb" style="min-height:520px">
+                <div class="seg" id="repSeg">
+                  <span class="on" data-rep="week">学习周报</span><span data-rep="month">学习月报</span>
+                </div>
+
+                <div class="rep" id="repWeek">
+                  <div class="rp-badge">已推送家长 · 微信服务号</div>
+                  <div class="rp-sec" style="margin-top:8px">
+                    <h5>数据概览</h5>
+                    <div class="rp-stats">
+                      <div class="rp-stat"><div class="l">总题数</div><div class="v">35</div></div>
+                      <div class="rp-stat"><div class="l">正确率</div><div class="v" style="color:#15803d">65%</div></div>
+                      <div class="rp-stat"><div class="l">活跃学习日</div><div class="v">7 天</div></div>
+                      <div class="rp-stat"><div class="l">本周新增掌握</div><div class="v">2 个</div></div>
+                    </div>
+                  </div>
+                  <div class="rp-sec">
+                    <h5>本周薄弱知识点</h5>
+                    <div class="rp-weak"><span class="badge">错 5 题</span><div class="n">热力环流原理</div><div class="d">核心概念：地面冷热不均 → 垂直运动 → 水平气压差<br>常见误区：把「热空气上升」直接当成环流成因</div></div>
+                    <div class="rp-weak"><span class="badge">错 3 题</span><div class="n">气旋与反气旋</div><div class="d">核心概念：北半球气旋逆时针辐合、反气旋顺时针辐散<br>常见误区：南北半球方向记混</div></div>
+                    <div class="rp-weak"><span class="badge">错 1 题</span><div class="n">天体系统的层次结构</div><div class="d">核心概念：地月系 → 太阳系 → 银河系 → 总星系<br>常见误区：层级顺序颠倒</div></div>
+                  </div>
+                  <div class="rp-sec">
+                    <h5>学习建议</h5>
+                    <div class="rp-tip">先带他把「热力环流」的画图题重做一遍，再回到课本看概念；本周保持每日一练，别加量。</div>
+                  </div>
+                </div>
+
+                <div class="rep" id="repMonth" style="display:none">
+                  <div class="rp-badge">已推送家长 · 微信服务号</div>
+                  <div class="rp-sec" style="margin-top:8px">
+                    <h5>数据概览</h5>
+                    <div class="rp-stats">
+                      <div class="rp-stat"><div class="l">总题数</div><div class="v">155</div></div>
+                      <div class="rp-stat"><div class="l">正确率</div><div class="v" style="color:#15803d">81%</div></div>
+                      <div class="rp-stat"><div class="l">活跃学习日</div><div class="v">30 天</div></div>
+                      <div class="rp-stat"><div class="l">日均题数</div><div class="v">5.2</div></div>
+                    </div>
+                  </div>
+                  <div class="rp-sec">
+                    <h5>阶段测评</h5>
+                    <div class="rp-stats">
+                      <div class="rp-stat"><div class="l">成绩</div><div class="v">71.4 <small style="font-size:10px">/100</small></div></div>
+                      <div class="rp-stat"><div class="l">得分率</div><div class="v">71%</div></div>
+                    </div>
+                  </div>
+                  <div class="rp-sec">
+                    <h5>本期薄弱知识点</h5>
+                    <div class="rp-weak"><span class="badge">错 3 题</span><div class="n">等压线与风向判断</div><div class="d">读图题失分集中，建议专项练 10 道</div></div>
+                    <div class="rp-weak"><span class="badge">错 3 题</span><div class="n">地球自转的方向、周期、速度</div><div class="d">概念记忆不牢，先背再做</div></div>
+                    <div class="rp-weak"><span class="badge">错 3 题</span><div class="n">板块构造学说</div><div class="d">边界类型与实例对应不清</div></div>
+                  </div>
+                  <div class="rp-sec">
+                    <h5>逐周正确率</h5>
+                    <div class="rp-bars">
+                      <div class="b"><i style="height:34px"></i>74%</div>
+                      <div class="b"><i style="height:40px"></i>82%</div>
+                      <div class="b"><i style="height:40px"></i>82%</div>
+                      <div class="b"><i style="height:38px"></i>80%</div>
+                    </div>
+                  </div>
+                  <div class="rp-sec">
+                    <h5>下一期建议</h5>
+                    <div class="rp-tip">进入第 2 期：优先补强「等压线与风向判断」，保持每日 5 题，阶段测评前完成一轮错题重练。</div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="rgrid">
-              <div class="rg"><div class="l">总题数</div><div class="v">35</div></div>
-              <div class="rg"><div class="l">正确率</div><div class="v" style="color:var(--green)">65%</div></div>
-              <div class="rg"><div class="l">活跃学习日</div><div class="v">7</div></div>
-              <div class="rg"><div class="l">本周新增掌握</div><div class="v">2 个</div></div>
-            </div>
-            <div class="sec-t">本周薄弱知识点</div>
-            <div class="wk"><span>热力环流原理</span><em>错 5 题</em></div>
-            <div class="wk"><span>气旋与反气旋</span><em>错 3 题</em></div>
-            <div class="wk"><span>天体系统的层次结构</span><em>错 1 题</em></div>
-            <div class="sec-t">学习建议</div>
-            <div style="font-size:11px;color:var(--ink2);background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:9px 11px">针对薄弱点先回顾课本概念，再做针对性练习；保持每日一练的节奏。</div>
-          </div>
-          <div class="rep" id="repMonth" style="display:none">
-            <div class="rh">
-              <div><h4>赵欣然 的学习月报</h4><p>高中地理 · 高一 · 第 1 期（30 学习日）· 2026-07-20 — 08-18</p></div>
-              <span class="tag t">家长可见 · 已推送</span>
-            </div>
-            <div class="rgrid">
-              <div class="rg"><div class="l">总题数</div><div class="v">155</div></div>
-              <div class="rg"><div class="l">正确率</div><div class="v" style="color:var(--green)">81%</div></div>
-              <div class="rg"><div class="l">活跃学习日</div><div class="v">30</div></div>
-              <div class="rg"><div class="l">阶段测评</div><div class="v">71.4 <span style="font-size:10px;color:var(--muted)">/100</span></div></div>
-            </div>
-            <div class="sec-t">本期薄弱知识点</div>
-            <div class="wk"><span>等压线与风向判断</span><em>错 3 题</em></div>
-            <div class="wk"><span>地球自转的方向、周期、速度</span><em>错 3 题</em></div>
-            <div class="wk"><span>板块构造学说</span><em>错 3 题</em></div>
-            <div class="sec-t">逐周正确率</div>
-            <div class="wbars">
-              <div class="wb"><i style="height:74%"></i><span>第1周 74%</span></div>
-              <div class="wb"><i style="height:82%"></i><span>第2周 82%</span></div>
-              <div class="wb"><i style="height:82%"></i><span>第3周 82%</span></div>
-              <div class="wb"><i style="height:80%"></i><span>第4周 80%</span></div>
-            </div>
-            <div class="sec-t">下一期建议</div>
-            <div style="font-size:11px;color:var(--ink2);background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:9px 11px">进入第 2 期：优先补强等压线与风向判断，保持每日 5 题节奏，阶段测评前完成一轮错题重练。</div>
           </div>
         </section>
 
@@ -1822,9 +1872,13 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
     repBtns[rb].addEventListener('click', function (e) {
       var key = e.currentTarget.getAttribute('data-rep');
       var bs = document.querySelectorAll('[data-rep]');
-      for (var b = 0; b < bs.length; b++) bs[b].className = 'tag' + (bs[b].getAttribute('data-rep') === key ? ' b' : '');
+      for (var b = 0; b < bs.length; b++) bs[b].className = (bs[b].getAttribute('data-rep') === key ? 'on' : '');
       $('repWeek').style.display = key === 'week' ? '' : 'none';
       $('repMonth').style.display = key === 'month' ? '' : 'none';
+      $('repTitle').textContent = key === 'week' ? '李雨桐 的学习周报' : '赵欣然 的学习月报';
+      $('repMeta').textContent = key === 'week'
+        ? '高中地理 · 高一 · 第 1 周期第 1 周 · 2026-08-13 — 08-19'
+        : '高中地理 · 高一 · 第 1 周期（30 学习日）· 2026-07-20 — 08-18';
     });
   }
 
